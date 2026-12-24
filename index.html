@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Toán Lớp 2 - Bài 14: Luyện Tập Chung (Bài 1 - 2 - 3 - 4)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #dcfce7 50%, #fef9c3 100%);
+            min-height: 100vh;
+            user-select: none;
+            -webkit-user-select: none;
+            overflow-x: hidden;
+        }
+        .btn-3d {
+            transition: all 0.14s ease;
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.18);
+        }
+        .btn-3d:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(6px); }
+        }
+        .animate-shake { animation: shake 0.45s ease-in-out; }
+        @keyframes popIn {
+            0% { transform: scale(0.88); }
+            50% { transform: scale(1.06); }
+            100% { transform: scale(1); }
+        }
+        .animate-pop { animation: popIn 0.28s ease-out; }
+        @keyframes floatBird {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .bird-float { animation: floatBird 2.8s ease-in-out infinite; }
+        #paint-canvas, #scratchpad-canvas-1, #scratchpad-canvas-4, #shape-draw-canvas {
+            touch-action: none;
+            cursor: crosshair;
+        }
+        .hotspot-pulse {
+            filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.95));
+            transform: scale(1.05);
+        }
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 9999;
+        }
+    </style>
+</head>
+<body class="text-slate-800 pb-10">
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Thông báo nổi (Toast) -->
+    <div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 opacity-0 pointer-events-none transform -translate-y-4 w-[92%] max-w-md">
+        <div id="toast-content" class="px-5 py-3 rounded-2xl shadow-xl font-extrabold text-white text-sm sm:text-base flex items-center justify-center gap-3 border-2 border-white text-center">
+            <span id="toast-icon" class="text-2xl shrink-0">🌟</span>
+            <span id="toast-message">Thông báo</span>
+        </div>
+    </div>
+
+    <!-- Header & Thanh chuyển 3 tab -->
+    <header class="bg-white/95 backdrop-blur-md shadow-md sticky top-0 z-40 border-b-4 border-emerald-400">
+        <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <div class="bg-emerald-500 text-white font-black px-3 py-1 rounded-2xl shadow-sm text-sm sm:text-base transform -rotate-2">
+                    Bài 14
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-xl font-black text-orange-600 tracking-wide">LUYỆN TẬP CHUNG</h1>
+                    <p class="text-[11px] sm:text-xs text-slate-500 font-bold">Toán lớp 2 • Kết nối tri thức với cuộc sống</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <div class="bg-amber-100 border-2 border-amber-400 px-3 py-1 rounded-2xl flex items-center gap-1.5 shadow-inner">
+                    <span class="text-lg sm:text-xl">⭐</span>
+                    <span class="font-black text-amber-700 text-sm sm:text-base"><span id="total-stars">0</span> / 4</span>
+                </div>
+
+                <button onclick="toggleSound()" class="p-2 rounded-2xl bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 text-sky-700 transition cursor-pointer" title="Bật/Tắt âm thanh">
+                    <span id="sound-icon" class="text-lg">🔊</span>
+                </button>
+
+                <button onclick="showSummaryModal()" class="btn-3d bg-gradient-to-r from-amber-400 to-orange-500 text-white font-extrabold px-3 py-1.5 rounded-2xl text-xs sm:text-sm cursor-pointer">
+                    🏆 Huy hiệu
+                </button>
+            </div>
+        </div>
+
+        <!-- 4 Tab chính: Bài 1, Bài 2, Bài 3, Bài 4 -->
+        <nav class="max-w-5xl mx-auto px-3 sm:px-6 pb-2.5 pt-1">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
+                <button onclick="switchTab(1)" id="tab-1" class="flex items-center justify-center gap-1.5 sm:gap-2 py-2 px-2 sm:px-3 rounded-2xl font-extrabold text-xs sm:text-sm md:text-base transition border-2 bg-emerald-500 text-white border-emerald-600 shadow-md cursor-pointer">
+                    <span class="w-6 h-6 rounded-full bg-white text-emerald-600 flex items-center justify-center text-xs sm:text-sm font-black shrink-0">1</span>
+                    <span class="truncate">Tính nhẩm</span>
+                    <span id="star-badge-1" class="hidden text-sm">⭐</span>
+                </button>
+                <button onclick="switchTab(2)" id="tab-2" class="flex items-center justify-center gap-1.5 sm:gap-2 py-2 px-2 sm:px-3 rounded-2xl font-extrabold text-xs sm:text-sm md:text-base transition border-2 bg-slate-100 text-slate-600 border-slate-200 hover:bg-emerald-50 cursor-pointer">
+                    <span class="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs sm:text-sm font-black shrink-0">2</span>
+                    <span class="truncate">Tìm chuồng cho chim</span>
+                    <span id="star-badge-2" class="hidden text-sm">⭐</span>
+                </button>
+                <button onclick="switchTab(3)" id="tab-3" class="flex items-center justify-center gap-1.5 sm:gap-2 py-2 px-2 sm:px-3 rounded-2xl font-extrabold text-xs sm:text-sm md:text-base transition border-2 bg-slate-100 text-slate-600 border-slate-200 hover:bg-emerald-50 cursor-pointer">
+                    <span class="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs sm:text-sm font-black shrink-0">3</span>
+                    <span class="truncate">Giải toán (Sách &amp; vở)</span>
+                    <span id="star-badge-3" class="hidden text-sm">⭐</span>
+                </button>
+                <button onclick="switchTab(4)" id="tab-4" class="flex items-center justify-center gap-1.5 sm:gap-2 py-2 px-2 sm:px-3 rounded-2xl font-extrabold text-xs sm:text-sm md:text-base transition border-2 bg-slate-100 text-slate-600 border-slate-200 hover:bg-emerald-50 cursor-pointer">
+                    <span class="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs sm:text-sm font-black shrink-0">4</span>
+                    <span class="truncate">Số ? (Sơ đồ)</span>
+                    <span id="star-badge-4" class="hidden text-sm">⭐</span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-3 sm:px-6 mt-5">
+
+        <!-- ========================================================= -->
+        <!-- BÀI 1: TÍNH NHẨM (TRÊN ẢNH GỐC)                           -->
+        <!-- ========================================================= -->
+        <section id="section-1" class="bg-white rounded-3xl shadow-xl border-4 border-sky-300 p-4 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b-2 border-dashed border-slate-200">
+                <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-full bg-sky-500 text-white font-black text-xl flex items-center justify-center shadow shrink-0">1</span>
+                    <div>
+                        <h2 class="text-lg sm:text-2xl font-black text-slate-800">Tính nhẩm</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 font-bold">
+                            Bấm vào sau dấu <span class="text-sky-600 font-black">=</span> trên bảng để gõ đáp án (hoặc dùng bàn phím số bên dưới), rồi bấm <span class="text-emerald-600">Kiểm tra</span> nhé!
+                        </p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="toggleScratchpad1()" class="btn-3d bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-300 font-extrabold px-3 py-2 rounded-2xl text-xs sm:text-sm cursor-pointer">
+                        ✏️ Bảng nháp
+                    </button>
+                    <button onclick="resetBai1()" class="btn-3d bg-slate-200 hover:bg-slate-300 text-slate-700 font-extrabold px-3.5 py-2 rounded-2xl text-xs sm:text-sm cursor-pointer">
+                        🔄 Làm lại
+                    </button>
+                    <button onclick="checkBai1All()" class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold px-4 sm:px-5 py-2 rounded-2xl text-xs sm:text-base cursor-pointer">
+                        ✅ Kiểm tra bài làm
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bảng nháp Bài 1 -->
+            <div id="scratchpad-drawer-1" class="hidden mb-4 bg-amber-50 border-2 border-amber-300 rounded-3xl p-4">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="font-black text-amber-900 text-sm sm:text-base">✏️ Bảng nháp tính nhẩm</span>
+                    <button onclick="clearScratchpad1()" class="bg-white hover:bg-amber-100 text-amber-800 border border-amber-300 font-extrabold px-3 py-1 rounded-xl text-xs cursor-pointer">🧹 Xóa nháp</button>
+                </div>
+                <div class="relative h-36 bg-white rounded-2xl border-2 border-dashed border-amber-300 overflow-hidden">
+                    <canvas id="scratchpad-canvas-1" class="w-full h-full block"></canvas>
+                </div>
+            </div>
+
+            <!-- Ảnh gốc Bài 1 + 12 ô nhập -->
+            <div class="w-full max-w-4xl mx-auto mb-4">
+                <div class="relative w-full aspect-[16/9] rounded-2xl overflow-hidden shadow-lg border-2 border-sky-200 bg-white select-none">
+                    <img src="assets/bai1_board.jpg" alt="Bài 1: Tính nhẩm" class="w-full h-full object-fill pointer-events-none" draggable="false" />
+                    <div id="bai1-inputs-layer" class="absolute inset-0 z-20"></div>
+                </div>
+            </div>
+
+            <!-- Thanh kiểm tra phần a/b & gợi ý -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2.5">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="checkBai1Part('a')" class="btn-3d bg-orange-100 hover:bg-orange-200 text-orange-800 border border-orange-300 font-extrabold px-3 py-1.5 rounded-xl text-xs sm:text-sm cursor-pointer">
+                        ✅ Kiểm tra phần a)
+                    </button>
+                    <button onclick="checkBai1Part('b')" class="btn-3d bg-purple-100 hover:bg-purple-200 text-purple-800 border border-purple-300 font-extrabold px-3 py-1.5 rounded-xl text-xs sm:text-sm cursor-pointer">
+                        ✅ Kiểm tra phần b)
+                    </button>
+                    <span class="bg-emerald-50 border border-emerald-300 text-emerald-700 font-black px-2.5 py-1 rounded-xl text-xs sm:text-sm">
+                        Đúng: <span id="b1-correct-count">0</span> / 12
+                    </span>
+                </div>
+                <button onclick="showBai1Hint(b1ActiveId)" class="btn-3d bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-300 font-extrabold px-3 py-1.5 rounded-xl text-xs sm:text-sm cursor-pointer">
+                    💡 Gợi ý câu đang chọn
+                </button>
+            </div>
+
+            <!-- Bàn phím số nhanh Bài 1 -->
+            <div class="bg-sky-50 border-2 border-sky-200 rounded-3xl p-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span id="b1-active-label" class="font-black text-sky-900 text-sm sm:text-base">
+                        🔢 Bàn phím nhanh — Đang chọn: <span class="bg-sky-600 text-white px-2.5 py-0.5 rounded-lg">8 + 6 = ?</span>
+                    </span>
+                    <span class="text-xs font-bold text-slate-500">
+                        Mẹo: Nhấn <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-slate-700 font-black">Enter</kbd> để sang ô tiếp theo
+                    </span>
+                </div>
+                <div class="grid grid-cols-6 sm:grid-cols-12 gap-2">
+                    <button onclick="b1PressDigit('1')" class="btn-3d bg-white hover:bg-sky-100 text-slate-800 font-black text-lg py-2 rounded-2xl border border-sky-200 cursor-pointer">1</button>
+                    <button onclick="b1PressDigit('2')" class="btn-3d bg-white hover:bg-sky-100 text-slate-800 font-black text-lg py-2 rounded-2xl border border-sky-200 cursor-pointer">2</button>
+                    <button onclick="b1PressDigit('3')" class="btn-3d bg-white hover:bg-sky-100 text-slate-800 font-black text-lg py-2 rounded-2xl border border-sky-200 cursor-pointer">3</button>
+                    <button onclick="b1PressDigit('4')" class="btn-3d bg-white hover:bg-sky-100 text-slate-800 font-black text-lg py-2 rounded-2xl border border-sky-200 cursor-pointer">4</button>
+                    <button onclick="b1PressDigit('5')" class="btn-3d bg-white hover:bg-sky-100 text-slate-800 font-black text-lg py-2 rounded-2xl border border-sky-200 cursor-pointer">5</button>
+                    <button onclick="b1PressDigit('6')" class="btn-3d bg-white hover:bg-sky-100 text-slate-800 font-black text-lg py-2 rounded-2xl border border-sky-200 cursor-pointer">6</button>
+                    <button onclick="b1PressDigit('7')" class="btn-3d bg-white hover:bg-sky-100 text-slate-800 font-black text-lg py-2 rounded-2xl border border-sky-200 cursor-pointer">7</button>
+                    <button onclick="b1PressDigit('8')" class="btn-3d bg-white hover:bg-sky-100 text-slate-800 font-black text-lg py-2 rounded-2xl border border-sky-200 cursor-pointer">8</button>
+                    <button onclick="b1PressDigit('9')" class="btn-3d bg-white hover:bg-sky-100 text-slate-800 font-black text-lg py-2 rounded-2xl border border-sky-200 cursor-pointer">9</button>
+                    <button onclick="b1PressDigit('0')" class="btn-3d bg-white hover:bg-sky-100 text-slate-800 font-black text-lg py-2 rounded-2xl border border-sky-200 cursor-pointer">0</button>
+                    <button onclick="b1ClearCurrent()" class="btn-3d bg-rose-100 hover:bg-rose-200 text-rose-700 font-black text-sm py-2 rounded-2xl border border-rose-200 cursor-pointer">⌫ Xóa</button>
+                    <button onclick="b1FocusNext()" class="btn-3d bg-sky-600 hover:bg-sky-700 text-white font-black text-sm py-2 rounded-2xl cursor-pointer">Tiếp ➡️</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- BÀI 2: TÌM CHUỒNG CHO MỖI CON CHIM                        -->
+        <!-- ========================================================= -->
+        <section id="section-2" class="hidden bg-white rounded-3xl shadow-xl border-4 border-sky-200 p-4 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b-2 border-dashed border-slate-200">
+                <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-full bg-emerald-500 text-white font-black text-xl flex items-center justify-center shadow shrink-0">2</span>
+                    <div>
+                        <h2 class="text-lg sm:text-2xl font-black text-slate-800">Tìm chuồng cho mỗi con chim</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 font-bold">
+                            Dùng cọ vẽ <span class="text-sky-600">kéo một nét từ chú chim vào chuồng</span> có kết quả đúng rồi bấm <span class="text-emerald-600">Kiểm tra</span> nhé!
+                        </p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="toggleSampleAnswers()" id="btn-sample-ans" class="btn-3d bg-sky-100 hover:bg-sky-200 text-sky-800 border border-sky-300 font-extrabold px-3 py-2 rounded-2xl text-xs sm:text-sm cursor-pointer">
+                        💡 Xem đáp án mẫu
+                    </button>
+                    <button onclick="checkBai2()" class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold px-4 sm:px-5 py-2 rounded-2xl text-xs sm:text-base cursor-pointer">
+                        ✅ Kiểm tra bài làm
+                    </button>
+                </div>
+            </div>
+
+            <!-- Thanh công cụ Cọ vẽ Paint -->
+            <div class="bg-slate-100 border-2 border-slate-200 rounded-2xl p-2.5 sm:p-3 mb-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-xs sm:text-sm font-black text-slate-600">🎨 Màu cọ:</span>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="setBrushColor('#2563eb', this)" class="color-btn w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-blue-600 ring-4 ring-slate-400 scale-110 transition cursor-pointer"></button>
+                        <button onclick="setBrushColor('#e11d48', this)" class="color-btn w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-rose-600 hover:scale-105 transition cursor-pointer"></button>
+                        <button onclick="setBrushColor('#16a34a', this)" class="color-btn w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-green-600 hover:scale-105 transition cursor-pointer"></button>
+                        <button onclick="setBrushColor('#9333ea', this)" class="color-btn w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-purple-600 hover:scale-105 transition cursor-pointer"></button>
+                        <button onclick="setBrushColor('#ea580c', this)" class="color-btn w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-orange-600 hover:scale-105 transition cursor-pointer"></button>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs sm:text-sm font-black text-slate-600">🖌️ Nét cọ:</span>
+                    <div class="flex items-center gap-1.5 bg-white px-2 py-1 rounded-xl border border-slate-200">
+                        <button onclick="setBrushSize(4, this)" class="size-btn p-1.5 rounded-lg hover:bg-slate-100 transition cursor-pointer"><span class="block w-2 h-2 rounded-full bg-slate-700"></span></button>
+                        <button onclick="setBrushSize(6, this)" class="size-btn p-1.5 rounded-lg bg-sky-100 ring-2 ring-sky-400 transition cursor-pointer"><span class="block w-3.5 h-3.5 rounded-full bg-slate-700"></span></button>
+                        <button onclick="setBrushSize(9, this)" class="size-btn p-1.5 rounded-lg hover:bg-slate-100 transition cursor-pointer"><span class="block w-5 h-5 rounded-full bg-slate-700"></span></button>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="undoStroke()" class="btn-3d bg-white hover:bg-amber-50 text-slate-700 border border-slate-300 font-extrabold px-3 py-1.5 rounded-xl text-xs sm:text-sm cursor-pointer">↩️ Xóa nét vừa vẽ</button>
+                    <button onclick="clearAllStrokes()" class="btn-3d bg-rose-100 hover:bg-rose-200 text-rose-700 border border-rose-300 font-extrabold px-3 py-1.5 rounded-xl text-xs sm:text-sm cursor-pointer">🧹 Xóa hết</button>
+                </div>
+            </div>
+
+            <!-- Bảng vẽ Chim & Chuồng -->
+            <div id="paint-arena" class="relative bg-gradient-to-b from-sky-100 via-white to-emerald-50 rounded-3xl border-4 border-sky-300 p-3 sm:p-6 min-h-[450px] sm:min-h-[520px] flex flex-col justify-between overflow-hidden shadow-inner">
+                <canvas id="paint-canvas" class="absolute inset-0 w-full h-full z-30"></canvas>
+
+                <div class="grid grid-cols-3 gap-2 sm:gap-6 z-20 pointer-events-none items-center">
+                    <div class="flex justify-center"><div id="bird-box-0" class="relative flex flex-col items-center transition-transform duration-150"><div class="bird-float w-32 sm:w-48 h-24 sm:h-32 flex items-center justify-center"><img src="assets/bird_0.png" alt="Chim 8 + 5" class="max-w-full max-h-full object-contain drop-shadow-md" draggable="false"></div><span id="bird-badge-0" class="hidden -mt-1 px-2.5 py-0.5 rounded-full text-xs font-black shadow"></span></div></div>
+                    <div class="flex justify-center"><div id="bird-box-1" class="relative flex flex-col items-center transition-transform duration-150"><div class="bird-float w-36 sm:w-52 h-24 sm:h-32 flex items-center justify-center" style="animation-delay: 0.4s;"><img src="assets/bird_1.png" alt="Chim 6 + 9" class="max-w-full max-h-full object-contain drop-shadow-md" draggable="false"></div><span id="bird-badge-1" class="hidden -mt-1 px-2.5 py-0.5 rounded-full text-xs font-black shadow"></span></div></div>
+                    <div class="flex justify-center"><div id="bird-box-2" class="relative flex flex-col items-center transition-transform duration-150"><div class="bird-float w-32 sm:w-48 h-24 sm:h-32 flex items-center justify-center" style="animation-delay: 0.8s;"><img src="assets/bird_2.png" alt="Chim 17 - 8" class="max-w-full max-h-full object-contain drop-shadow-md" draggable="false"></div><span id="bird-badge-2" class="hidden -mt-1 px-2.5 py-0.5 rounded-full text-xs font-black shadow"></span></div></div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 sm:gap-8 max-w-xl mx-auto w-full my-2 z-20 pointer-events-none items-center">
+                    <div class="flex justify-center"><div id="house-box-9" class="flex flex-col items-center transition-transform duration-150"><img src="assets/house_9.png" alt="Chuồng 9" class="w-24 sm:w-32 h-24 sm:h-28 object-contain drop-shadow-md" draggable="false"></div></div>
+                    <div class="flex justify-center"><div id="house-box-13" class="flex flex-col items-center transition-transform duration-150"><img src="assets/house_13.png" alt="Chuồng 13" class="w-24 sm:w-32 h-24 sm:h-28 object-contain drop-shadow-md" draggable="false"></div></div>
+                    <div class="flex justify-center"><div id="house-box-15" class="flex flex-col items-center transition-transform duration-150"><img src="assets/house_15.png" alt="Chuồng 15" class="w-24 sm:w-32 h-24 sm:h-28 object-contain drop-shadow-md" draggable="false"></div></div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 sm:gap-6 z-20 pointer-events-none items-center">
+                    <div class="flex justify-center"><div id="bird-box-3" class="relative flex flex-col items-center transition-transform duration-150"><div class="bird-float w-32 sm:w-44 h-28 sm:h-36 flex items-center justify-center" style="animation-delay: 0.2s;"><img src="assets/bird_3.png" alt="Chim 7 + 8" class="max-w-full max-h-full object-contain drop-shadow-md" draggable="false"></div><span id="bird-badge-3" class="hidden -mt-1 px-2.5 py-0.5 rounded-full text-xs font-black shadow"></span></div></div>
+                    <div class="flex justify-center"><div id="bird-box-4" class="relative flex flex-col items-center transition-transform duration-150"><div class="bird-float w-40 sm:w-56 h-24 sm:h-32 flex items-center justify-center" style="animation-delay: 0.6s;"><img src="assets/bird_4.png" alt="Chim 14 - 5" class="max-w-full max-h-full object-contain drop-shadow-md" draggable="false"></div><span id="bird-badge-4" class="hidden -mt-1 px-2.5 py-0.5 rounded-full text-xs font-black shadow"></span></div></div>
+                    <div class="flex justify-center"><div id="bird-box-5" class="relative flex flex-col items-center transition-transform duration-150"><div class="bird-float w-32 sm:w-44 h-28 sm:h-36 flex items-center justify-center" style="animation-delay: 1s;"><img src="assets/bird_5.png" alt="Chim 6 + 7" class="max-w-full max-h-full object-contain drop-shadow-md" draggable="false"></div><span id="bird-badge-5" class="hidden -mt-1 px-2.5 py-0.5 rounded-full text-xs font-black shadow"></span></div></div>
+                </div>
+            </div>
+
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-2 bg-sky-50 px-4 py-3 rounded-2xl border border-sky-200">
+                <span class="font-bold text-sky-900 text-xs sm:text-sm">🖌️ Đặt cọ vẽ lên một chú chim và kéo tới ngôi nhà có kết quả đúng nhé!</span>
+                <span class="font-black text-emerald-700 text-xs sm:text-sm shrink-0">Đã nối: <span id="connected-count">0</span> / 6 chú chim</span>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- BÀI 3: GIẢI TOÁN CÓ LỜI VĂN (SÁCH & VỞ TRÊN GIÁ)          -->
+        <!-- ========================================================= -->
+        <section id="section-3" class="hidden bg-white rounded-3xl shadow-xl border-4 border-amber-300 p-4 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b-2 border-dashed border-slate-200">
+                <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-full bg-emerald-500 text-white font-black text-xl flex items-center justify-center shadow shrink-0">3</span>
+                    <div>
+                        <h2 class="text-base sm:text-xl font-black text-slate-800 leading-snug">
+                            Trên giá có <span class="text-sky-600">9 quyển sách</span> và <span class="text-emerald-600">8 quyển vở</span>. Hỏi trên giá có tất cả bao nhiêu quyển sách và vở?
+                        </h2>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="resetBai3()" class="btn-3d bg-slate-200 hover:bg-slate-300 text-slate-700 font-extrabold px-3.5 py-2 rounded-2xl text-xs sm:text-sm cursor-pointer">🔄 Làm lại</button>
+                    <button onclick="checkBai3()" class="btn-3d bg-amber-500 hover:bg-amber-600 text-white font-extrabold px-4 sm:px-5 py-2 rounded-2xl text-xs sm:text-base cursor-pointer">✅ Kiểm tra bài giải</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <!-- Cột trái: Tranh minh họa & Kệ đếm trực quan cùng Robot -->
+                <div class="lg:col-span-5 flex flex-col gap-4">
+                    <div class="rounded-3xl overflow-hidden border-4 border-sky-200 shadow-md bg-sky-50">
+                        <img src="assets/bai3_illust.jpg" alt="Giá sách và vở" class="w-full h-auto object-cover" draggable="false" />
+                    </div>
+
+                    <!-- Kệ tương tác đếm sách & vở -->
+                    <div class="bg-gradient-to-br from-amber-50 to-sky-50 border-2 border-amber-300 rounded-3xl p-4 shadow-inner">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <span class="font-black text-amber-900 text-sm">🤖 Đếm cùng Robot:</span>
+                            <button onclick="animateCountBai3()" id="btn-count-b3" class="btn-3d bg-sky-500 hover:bg-sky-600 text-white font-extrabold px-3 py-1 rounded-xl text-xs cursor-pointer">
+                                ✨ Bắt đầu đếm (1 → 17)
+                            </button>
+                        </div>
+
+                        <!-- 9 quyển sách -->
+                        <div class="mb-2.5">
+                            <div class="text-xs font-black text-sky-700 mb-1">📚 9 quyển sách:</div>
+                            <div id="b3-books-shelf" class="flex flex-wrap gap-1.5"></div>
+                        </div>
+
+                        <!-- 8 quyển vở -->
+                        <div>
+                            <div class="text-xs font-black text-emerald-700 mb-1">📓 8 quyển vở:</div>
+                            <div id="b3-notebooks-shelf" class="flex flex-wrap gap-1.5"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cột phải: Khung Bài Giải tương tác -->
+                <div class="lg:col-span-7 bg-gradient-to-br from-white to-amber-50/40 border-4 border-amber-200 rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <span class="inline-block bg-amber-400 text-white font-black px-5 py-1 rounded-2xl text-base sm:text-lg shadow-sm tracking-wide">BÀI GIẢI</span>
+                            <div class="flex bg-white p-1 rounded-xl border-2 border-amber-300 text-xs font-black shadow-sm">
+                                <button type="button" onclick="setB3FullMode('guided')" id="b3-fullmode-guided" class="px-2.5 py-1 rounded-lg bg-amber-500 text-white shadow cursor-pointer transition">🧩 Điền từng bước</button>
+                                <button type="button" onclick="setB3FullMode('freewrite')" id="b3-fullmode-free" class="px-2.5 py-1 rounded-lg text-amber-800 hover:bg-amber-50 cursor-pointer transition">📝 Tự viết cả bài</button>
+                            </div>
+                        </div>
+
+                        <!-- Chế độ 1: Điền từng bước -->
+                        <div id="b3-guided-panel">
+
+                        <!-- Bước 1: Chọn hoặc Tự viết lời giải -->
+                        <div id="b3-step-1" class="mb-4 p-3.5 rounded-2xl bg-white border-2 border-slate-200 transition-all">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                <span class="font-black text-slate-700 text-sm sm:text-base">1️⃣ Lời giải:</span>
+                                <div class="flex items-center gap-2">
+                                    <div class="flex bg-slate-100 p-0.5 rounded-xl border border-slate-200 text-xs font-black">
+                                        <button type="button" onclick="setB3StmtMode('choice')" id="b3-mode-choice" class="px-2.5 py-1 rounded-lg bg-sky-500 text-white shadow cursor-pointer transition">🔘 Chọn mẫu</button>
+                                        <button type="button" onclick="setB3StmtMode('write')" id="b3-mode-write" class="px-2.5 py-1 rounded-lg text-slate-600 hover:bg-slate-200 cursor-pointer transition">✍️ Tự viết</button>
+                                    </div>
+                                    <span id="b3-st-1" class="text-sm font-black"></span>
+                                </div>
+                            </div>
+
+                            <!-- Cách A: Chọn trắc nghiệm -->
+                            <div id="b3-stmt-choice-box" class="space-y-2">
+                                <button type="button" onclick="selectB3Statement(0)" id="b3-stmt-0" class="b3-stmt-btn w-full text-left px-3.5 py-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 hover:bg-sky-50 font-bold text-xs sm:text-sm text-slate-700 transition cursor-pointer">
+                                    A. Trên giá còn lại số quyển sách là:
+                                </button>
+                                <button type="button" onclick="selectB3Statement(1)" id="b3-stmt-1" class="b3-stmt-btn w-full text-left px-3.5 py-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 hover:bg-sky-50 font-bold text-xs sm:text-sm text-slate-700 transition cursor-pointer">
+                                    B. Trên giá có tất cả số quyển sách và vở là:
+                                </button>
+                                <button type="button" onclick="selectB3Statement(2)" id="b3-stmt-2" class="b3-stmt-btn w-full text-left px-3.5 py-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 hover:bg-sky-50 font-bold text-xs sm:text-sm text-slate-700 transition cursor-pointer">
+                                    C. Số quyển sách nhiều hơn số quyển vở là:
+                                </button>
+                            </div>
+
+                            <!-- Cách B: Tự gõ câu lời giải -->
+                            <div id="b3-stmt-write-box" class="hidden space-y-2">
+                                <input id="b3-stmt-text" type="text" placeholder="Ví dụ: Trên giá có tất cả số quyển sách và vở là:" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-sky-300 bg-sky-50/60 font-bold text-xs sm:text-sm text-slate-800 placeholder-slate-400 outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-200" />
+                                <p class="text-[11px] font-bold text-slate-500">
+                                    💡 Bé có thể viết theo ý mình (ví dụ: <em>"Số quyển sách và vở trên giá có tất cả là:"</em>).
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Bước 2: Viết phép tính -->
+                        <div id="b3-step-2" class="mb-4 p-3.5 rounded-2xl bg-white border-2 border-slate-200 transition-all">
+                            <div class="flex items-center justify-between mb-2.5">
+                                <span class="font-black text-slate-700 text-sm sm:text-base">2️⃣ Viết phép tính đúng:</span>
+                                <span id="b3-st-2" class="text-sm font-black"></span>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 sm:gap-3">
+                                <input id="b3-num1" type="text" inputmode="numeric" maxlength="2" placeholder="?" oninput="cleanB3Num(this)" class="w-14 h-12 rounded-xl border-2 border-sky-300 bg-sky-50 text-center text-2xl font-black text-sky-700 outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-200" />
+                                
+                                <div class="flex gap-1 bg-slate-100 p-1 rounded-xl border border-slate-300">
+                                    <button type="button" onclick="setB3Op('+')" id="b3-op-plus" class="w-10 h-10 rounded-lg font-black text-2xl bg-emerald-500 text-white shadow cursor-pointer transition">+</button>
+                                    <button type="button" onclick="setB3Op('-')" id="b3-op-minus" class="w-10 h-10 rounded-lg font-black text-2xl bg-white text-slate-600 hover:bg-slate-200 cursor-pointer transition">−</button>
+                                </div>
+
+                                <input id="b3-num2" type="text" inputmode="numeric" maxlength="2" placeholder="?" oninput="cleanB3Num(this)" class="w-14 h-12 rounded-xl border-2 border-emerald-300 bg-emerald-50 text-center text-2xl font-black text-emerald-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200" />
+                                
+                                <span class="text-2xl font-black text-slate-700">=</span>
+
+                                <input id="b3-res" type="text" inputmode="numeric" maxlength="2" placeholder="?" oninput="cleanB3Num(this)" class="w-16 h-12 rounded-xl border-2 border-amber-400 bg-amber-50 text-center text-2xl font-black text-amber-700 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200" />
+
+                                <span class="font-extrabold text-slate-600 text-sm sm:text-base">(quyển)</span>
+                            </div>
+                        </div>
+
+                        <!-- Bước 3: Đáp số (Số + Đơn vị tự viết hoặc chọn nhanh) -->
+                        <div id="b3-step-3" class="p-3.5 rounded-2xl bg-white border-2 border-slate-200 transition-all">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="font-black text-slate-700 text-sm sm:text-base">3️⃣ Viết Đáp số:</span>
+                                <span id="b3-st-3" class="text-sm font-black"></span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="font-black text-slate-700 text-base">Đáp số:</span>
+                                <input id="b3-ans" type="text" inputmode="numeric" maxlength="2" placeholder="?" oninput="cleanB3Num(this)" class="w-14 h-11 rounded-xl border-2 border-purple-300 bg-purple-50 text-center text-xl font-black text-purple-700 outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-200" />
+                                <input id="b3-unit" type="text" value="quyển sách và vở" placeholder="quyển sách và vở" class="flex-1 min-w-[140px] h-11 px-3 rounded-xl border-2 border-purple-200 bg-purple-50/50 font-bold text-sm text-slate-700 outline-none focus:border-purple-500" />
+                            </div>
+                        </div>
+                        </div>
+
+                        <!-- Chế độ 2: Tự viết từ đầu đến cuối (Lời giải -> Phép tính -> Đáp số) -->
+                        <div id="b3-freewrite-panel" class="hidden space-y-3 bg-white border-2 border-amber-300 rounded-2xl p-4 shadow-inner">
+                            <div id="b3-fw-row-1" class="p-2.5 rounded-xl border border-slate-200 bg-slate-50/60 transition-all">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label for="b3-fw-stmt" class="text-xs font-black text-sky-700">Lời giải:</label>
+                                    <span id="b3-fw-st-1" class="text-xs font-black"></span>
+                                </div>
+                                <input id="b3-fw-stmt" type="text" placeholder="Ví dụ: Trên giá có tất cả số quyển sách và vở là:" class="w-full px-3 py-2 rounded-xl border-2 border-sky-200 bg-white font-bold text-sm text-slate-800 placeholder-slate-400 outline-none focus:border-sky-500" />
+                            </div>
+
+                            <div id="b3-fw-row-2" class="p-2.5 rounded-xl border border-slate-200 bg-slate-50/60 transition-all">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label for="b3-fw-calc" class="text-xs font-black text-emerald-700">Phép tính:</label>
+                                    <span id="b3-fw-st-2" class="text-xs font-black"></span>
+                                </div>
+                                <input id="b3-fw-calc" type="text" placeholder="Ví dụ: 9 + 8 = 17 (quyển)" class="w-full px-3 py-2 rounded-xl border-2 border-emerald-200 bg-white font-black text-base text-emerald-800 placeholder-slate-400 outline-none focus:border-emerald-500" />
+                            </div>
+
+                            <div id="b3-fw-row-3" class="p-2.5 rounded-xl border border-slate-200 bg-slate-50/60 transition-all">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label for="b3-fw-ans" class="text-xs font-black text-purple-700">Đáp số:</label>
+                                    <span id="b3-fw-st-3" class="text-xs font-black"></span>
+                                </div>
+                                <input id="b3-fw-ans" type="text" placeholder="Ví dụ: Đáp số: 17 quyển sách và vở" class="w-full px-3 py-2 rounded-xl border-2 border-purple-200 bg-white font-bold text-sm text-purple-900 placeholder-slate-400 outline-none focus:border-purple-500" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- BÀI 4: SỐ ? (SƠ ĐỒ MŨI TÊN)                               -->
+        <!-- ========================================================= -->
+        <section id="section-4" class="hidden bg-white rounded-3xl shadow-xl border-4 border-purple-200 p-4 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b-2 border-dashed border-slate-200">
+                <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-full bg-emerald-500 text-white font-black text-xl flex items-center justify-center shadow shrink-0">4</span>
+                    <div>
+                        <h2 class="text-lg sm:text-2xl font-black text-slate-800">Số ?</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 font-bold">Chạm vào hình thoi, tam giác, ngôi sao để điền số theo chiều mũi tên nhé!</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="resetBai4()" class="btn-3d bg-slate-200 hover:bg-slate-300 text-slate-700 font-extrabold px-3.5 py-2 rounded-2xl text-xs sm:text-sm cursor-pointer">🔄 Làm lại</button>
+                    <button onclick="checkBai4()" class="btn-3d bg-purple-600 hover:bg-purple-700 text-white font-extrabold px-4 sm:px-5 py-2 rounded-2xl text-xs sm:text-base cursor-pointer">✅ Kiểm tra bài làm</button>
+                </div>
+            </div>
+
+            <div class="bg-gradient-to-br from-slate-50 via-white to-purple-50 rounded-3xl border-4 border-purple-200 p-3 sm:p-6 mb-5 shadow-inner">
+                <div class="relative w-full max-w-4xl mx-auto aspect-[980/233] select-none">
+                    <img src="assets/bai4_diagram.png" alt="Bài 4: Số ?" class="w-full h-full object-contain pointer-events-none" draggable="false" />
+
+                    <div id="shape-wrap-1" onclick="focusShapeInput(1)" style="left: 31.3%; top: 20%; width: 7.1%; height: 25%;" class="absolute z-20 cursor-pointer flex items-center justify-center transition-transform">
+                        <div class="w-full h-full flex items-center justify-center overflow-hidden">
+                            <input id="shape-input-1" type="text" inputmode="numeric" maxlength="2" placeholder="?" onfocus="openNumpad(1, true)" oninput="handleDirectInput(1, this)" class="w-full h-full bg-transparent text-center text-lg sm:text-2xl md:text-3xl font-black text-white placeholder-white/80 outline-none border-b-2 border-transparent focus:border-white/90 caret-white cursor-pointer" />
+                            <img id="shape-draw-preview-1" alt="" class="hidden w-full h-full object-contain pointer-events-none" />
+                        </div>
+                        <span id="shape-badge-1" class="hidden absolute -top-7 whitespace-nowrap text-[11px] sm:text-xs font-black px-2 py-0.5 rounded-full shadow"></span>
+                    </div>
+
+                    <div id="shape-wrap-2" onclick="focusShapeInput(2)" style="left: 62.6%; top: 65%; width: 5.6%; height: 22%;" class="absolute z-20 cursor-pointer flex items-center justify-center transition-transform">
+                        <div class="w-full h-full flex items-center justify-center overflow-hidden">
+                            <input id="shape-input-2" type="text" inputmode="numeric" maxlength="2" placeholder="?" onfocus="openNumpad(2, true)" oninput="handleDirectInput(2, this)" class="w-full h-full bg-transparent text-center text-lg sm:text-2xl md:text-3xl font-black text-white placeholder-white/80 outline-none border-b-2 border-transparent focus:border-white/90 caret-white cursor-pointer" />
+                            <img id="shape-draw-preview-2" alt="" class="hidden w-full h-full object-contain pointer-events-none" />
+                        </div>
+                        <span id="shape-badge-2" class="hidden absolute -bottom-7 whitespace-nowrap text-[11px] sm:text-xs font-black px-2 py-0.5 rounded-full shadow"></span>
+                    </div>
+
+                    <div id="shape-wrap-3" onclick="focusShapeInput(3)" style="left: 89.2%; top: 26%; width: 5.8%; height: 23%;" class="absolute z-20 cursor-pointer flex items-center justify-center transition-transform">
+                        <div class="w-full h-full flex items-center justify-center overflow-hidden">
+                            <input id="shape-input-3" type="text" inputmode="numeric" maxlength="2" placeholder="?" onfocus="openNumpad(3, true)" oninput="handleDirectInput(3, this)" class="w-full h-full bg-transparent text-center text-lg sm:text-2xl md:text-3xl font-black text-white placeholder-white/80 outline-none border-b-2 border-transparent focus:border-white/90 caret-white cursor-pointer" />
+                            <img id="shape-draw-preview-3" alt="" class="hidden w-full h-full object-contain pointer-events-none" />
+                        </div>
+                        <span id="shape-badge-3" class="hidden absolute -top-7 whitespace-nowrap text-[11px] sm:text-xs font-black px-2 py-0.5 rounded-full shadow"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <div class="lg:col-span-6 bg-purple-50 border-2 border-purple-200 rounded-3xl p-4 flex flex-col justify-between">
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <span id="numpad-title" class="font-black text-purple-900 text-sm sm:text-base">
+                                🔢 Đang chọn: <span class="bg-sky-600 text-white px-2.5 py-0.5 rounded-lg">Hình thoi xanh dương</span>
+                            </span>
+                            <div class="flex gap-1">
+                                <button onclick="openNumpad(1)" id="sel-pill-1" class="px-2.5 py-1 rounded-lg text-xs font-black bg-sky-600 text-white cursor-pointer">Thoi</button>
+                                <button onclick="openNumpad(2)" id="sel-pill-2" class="px-2.5 py-1 rounded-lg text-xs font-black bg-white text-pink-600 border border-pink-300 cursor-pointer">Tam giác</button>
+                                <button onclick="openNumpad(3)" id="sel-pill-3" class="px-2.5 py-1 rounded-lg text-xs font-black bg-white text-lime-700 border border-lime-400 cursor-pointer">Ngôi sao</button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 mb-3 bg-white/80 p-1 rounded-2xl border border-purple-200">
+                            <button onclick="setBai4InputMode('type')" id="mode-btn-type" class="py-1.5 px-3 rounded-xl font-black text-xs sm:text-sm bg-purple-600 text-white shadow cursor-pointer transition">🔢 Nhập số (Chấm tự động)</button>
+                            <button onclick="setBai4InputMode('draw')" id="mode-btn-draw" class="py-1.5 px-3 rounded-xl font-black text-xs sm:text-sm text-purple-700 hover:bg-purple-100 cursor-pointer transition">✏️ Vẽ số vào hình</button>
+                        </div>
+
+                        <div id="bai4-type-panel">
+                            <div class="grid grid-cols-5 gap-2 mb-2">
+                                <button onclick="pressDigit('1')" class="btn-3d bg-white hover:bg-purple-100 text-slate-800 font-black text-xl py-2.5 rounded-2xl border border-purple-200 cursor-pointer">1</button>
+                                <button onclick="pressDigit('2')" class="btn-3d bg-white hover:bg-purple-100 text-slate-800 font-black text-xl py-2.5 rounded-2xl border border-purple-200 cursor-pointer">2</button>
+                                <button onclick="pressDigit('3')" class="btn-3d bg-white hover:bg-purple-100 text-slate-800 font-black text-xl py-2.5 rounded-2xl border border-purple-200 cursor-pointer">3</button>
+                                <button onclick="pressDigit('4')" class="btn-3d bg-white hover:bg-purple-100 text-slate-800 font-black text-xl py-2.5 rounded-2xl border border-purple-200 cursor-pointer">4</button>
+                                <button onclick="pressDigit('5')" class="btn-3d bg-white hover:bg-purple-100 text-slate-800 font-black text-xl py-2.5 rounded-2xl border border-purple-200 cursor-pointer">5</button>
+                                <button onclick="pressDigit('6')" class="btn-3d bg-white hover:bg-purple-100 text-slate-800 font-black text-xl py-2.5 rounded-2xl border border-purple-200 cursor-pointer">6</button>
+                                <button onclick="pressDigit('7')" class="btn-3d bg-white hover:bg-purple-100 text-slate-800 font-black text-xl py-2.5 rounded-2xl border border-purple-200 cursor-pointer">7</button>
+                                <button onclick="pressDigit('8')" class="btn-3d bg-white hover:bg-purple-100 text-slate-800 font-black text-xl py-2.5 rounded-2xl border border-purple-200 cursor-pointer">8</button>
+                                <button onclick="pressDigit('9')" class="btn-3d bg-white hover:bg-purple-100 text-slate-800 font-black text-xl py-2.5 rounded-2xl border border-purple-200 cursor-pointer">9</button>
+                                <button onclick="pressDigit('0')" class="btn-3d bg-white hover:bg-purple-100 text-slate-800 font-black text-xl py-2.5 rounded-2xl border border-purple-200 cursor-pointer">0</button>
+                            </div>
+                        </div>
+
+                        <div id="bai4-draw-panel" class="hidden mb-2">
+                            <div id="shape-draw-box" style="background-color: #0079c0;" class="relative w-full h-36 rounded-2xl border-4 border-white shadow-inner overflow-hidden">
+                                <canvas id="shape-draw-canvas" class="w-full h-full block"></canvas>
+                                <span class="absolute bottom-1.5 right-2.5 text-[11px] font-bold text-white/75 pointer-events-none">Vẽ số vào hình đang chọn...</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 mt-1">
+                        <button onclick="clearCurrentShape()" class="btn-3d bg-rose-100 hover:bg-rose-200 text-rose-700 font-extrabold py-2 rounded-2xl text-sm cursor-pointer">⌫ Xóa ô này</button>
+                        <button onclick="nextShape()" class="btn-3d bg-purple-600 hover:bg-purple-700 text-white font-extrabold py-2 rounded-2xl text-sm cursor-pointer">Tiếp theo ➡️</button>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-6 bg-amber-50 border-2 border-amber-300 rounded-3xl p-4 flex flex-col">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-black text-amber-900 text-sm sm:text-base">✏️ Bảng nháp viết tay (Tính nhẩm tự do)</span>
+                        <button onclick="clearScratchpad4()" class="bg-white hover:bg-amber-100 text-amber-800 border border-amber-300 font-extrabold px-3 py-1 rounded-xl text-xs cursor-pointer">🧹 Xóa nháp</button>
+                    </div>
+                    <div class="relative flex-1 min-h-[150px] bg-white rounded-2xl border-2 border-dashed border-amber-300 overflow-hidden">
+                        <canvas id="scratchpad-canvas-4" class="w-full h-full block"></canvas>
+                        <span class="absolute bottom-2 right-3 text-[11px] font-bold text-slate-400 pointer-events-none">Bé có thể viết nhẩm phép tính tại đây...</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL TỔNG KẾT HUY HIỆU -->
+    <div id="summary-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 border-4 border-amber-400 shadow-2xl text-center relative">
+            <button onclick="closeSummaryModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-black text-slate-600 cursor-pointer">✕</button>
+            <div class="text-6xl mb-3">🏆</div>
+            <h3 class="text-2xl sm:text-3xl font-black text-orange-600 mb-2">BẢNG THÀNH TÍCH</h3>
+            <p id="summary-subtitle" class="text-slate-600 font-bold mb-6">Hoàn thành cả 4 bài (Bài 1, 2, 3, 4) để nhận đủ 4 sao vàng nhé!</p>
+
+            <div class="space-y-3 mb-6 text-left">
+                <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                    <span class="font-extrabold text-slate-700">Bài 1: Tính nhẩm (12 câu)</span>
+                    <span id="sum-b1" class="font-black text-slate-400">Chưa xong</span>
+                </div>
+                <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                    <span class="font-extrabold text-slate-700">Bài 2: Tìm chuồng cho chim</span>
+                    <span id="sum-b2" class="font-black text-slate-400">Chưa xong</span>
+                </div>
+                <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                    <span class="font-extrabold text-slate-700">Bài 3: Giải toán (Sách &amp; vở)</span>
+                    <span id="sum-b3" class="font-black text-slate-400">Chưa xong</span>
+                </div>
+                <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                    <span class="font-extrabold text-slate-700">Bài 4: Số ? (Sơ đồ mũi tên)</span>
+                    <span id="sum-b4" class="font-black text-slate-400">Chưa xong</span>
+                </div>
+            </div>
+
+            <button onclick="closeSummaryModal()" class="btn-3d w-full bg-emerald-500 hover:bg-emerald-600 text-white font-black py-3 rounded-2xl text-lg cursor-pointer">
+                Tiếp tục luyện tập 🚀
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /* =============================================================
+           1. HỆ THỐNG ÂM THANH, THÔNG BÁO, ĐIỀU HƯỚNG & PHÁO HOA
+           ============================================================= */
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function getAudioCtx() {
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) audioCtx = new AC();
+            }
+            return audioCtx;
+        }
+        function playTone(freq, type = 'sine', duration = 0.14, delay = 0) {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioCtx();
+                if (!ctx) return;
+                if (ctx.state === 'suspended') ctx.resume();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+                gain.gain.setValueAtTime(0.16, ctx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(ctx.currentTime + delay);
+                osc.stop(ctx.currentTime + delay + duration);
+            } catch (e) {}
+        }
+        function playPop() { playTone(560, 'sine', 0.1); }
+        function playBeepWrong() { playTone(230, 'sawtooth', 0.18, 0); playTone(180, 'sawtooth', 0.22, 0.15); }
+        function playWinFanfare() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 'triangle', 0.24, i * 0.1)); }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) playPop();
+        }
+
+        let toastTimer = null;
+        function showToast(msg, icon = '🌟', bgClass = 'bg-emerald-500') {
+            const box = document.getElementById('toast-box');
+            const content = document.getElementById('toast-content');
+            document.getElementById('toast-message').textContent = msg;
+            document.getElementById('toast-icon').textContent = icon;
+            content.className = `px-5 py-3 rounded-2xl shadow-xl font-extrabold text-white text-sm sm:text-base flex items-center justify-center gap-3 border-2 border-white text-center ${bgClass}`;
+            box.classList.remove('opacity-0', '-translate-y-4');
+            box.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.remove('opacity-100', 'translate-y-0');
+                box.classList.add('opacity-0', '-translate-y-4');
+            }, 3400);
+        }
+
+        const completedTasks = { 1: false, 2: false, 3: false, 4: false };
+        let currentTab = 1;
+
+        function switchTab(num) {
+            currentTab = num;
+            playPop();
+            [1, 2, 3, 4].forEach(n => {
+                const sec = document.getElementById(`section-${n}`);
+                const tab = document.getElementById(`tab-${n}`);
+                if (n === num) {
+                    sec.classList.remove('hidden');
+                    tab.className = 'flex items-center justify-center gap-1.5 sm:gap-2 py-2 px-2 sm:px-3 rounded-2xl font-extrabold text-xs sm:text-sm md:text-base transition border-2 bg-emerald-500 text-white border-emerald-600 shadow-md cursor-pointer';
+                } else {
+                    sec.classList.add('hidden');
+                    tab.className = 'flex items-center justify-center gap-1.5 sm:gap-2 py-2 px-2 sm:px-3 rounded-2xl font-extrabold text-xs sm:text-sm md:text-base transition border-2 bg-slate-100 text-slate-600 border-slate-200 hover:bg-emerald-50 cursor-pointer';
+                }
+            });
+            if (num === 2) setTimeout(resizePaintCanvas, 40);
+            if (num === 4) setTimeout(() => resizeScratchpadById('scratchpad-canvas-4'), 40);
+        }
+
+        function awardStar(num) {
+            if (!completedTasks[num]) {
+                completedTasks[num] = true;
+                const sb = document.getElementById(`star-badge-${num}`);
+                if (sb) sb.classList.remove('hidden');
+                const sumEl = document.getElementById(`sum-b${num}`);
+                if (sumEl) {
+                    sumEl.textContent = '⭐ Hoàn thành';
+                    sumEl.className = 'font-black text-emerald-600';
+                }
+                const total = Object.values(completedTasks).filter(Boolean).length;
+                document.getElementById('total-stars').textContent = total;
+                if (total === 4) {
+                    document.getElementById('summary-subtitle').textContent = 'Chúc mừng bé đã hoàn thành xuất sắc cả 4 bài (Bài 1, 2, 3 và 4)!';
+                }
+            }
+            playWinFanfare();
+            launchConfetti();
+        }
+
+        function showSummaryModal() {
+            playPop();
+            const m = document.getElementById('summary-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+        function closeSummaryModal() {
+            playPop();
+            const m = document.getElementById('summary-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function launchConfetti() {
+            const c = document.getElementById('confetti-canvas');
+            const ctx = c.getContext('2d');
+            c.width = window.innerWidth;
+            c.height = window.innerHeight;
+            const colors = ['#f43f5e', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6'];
+            const pieces = Array.from({ length: 75 }, () => ({
+                x: Math.random() * c.width, y: -20 - Math.random() * 120,
+                r: 5 + Math.random() * 6, color: colors[Math.floor(Math.random() * colors.length)],
+                vx: -2.5 + Math.random() * 5, vy: 3 + Math.random() * 4.5, rot: Math.random() * Math.PI * 2
+            }));
+            let frame = 0;
+            function step() {
+                ctx.clearRect(0, 0, c.width, c.height);
+                pieces.forEach(p => {
+                    p.x += p.vx; p.y += p.vy; p.rot += 0.08;
+                    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+                    ctx.fillStyle = p.color; ctx.fillRect(-p.r, -p.r * 0.6, p.r * 2, p.r * 1.2); ctx.restore();
+                });
+                frame++;
+                if (frame < 120) requestAnimationFrame(step);
+                else ctx.clearRect(0, 0, c.width, c.height);
+            }
+            requestAnimationFrame(step);
+        }
+
+        /* =============================================================
+           2. BÀI 1: TÍNH NHẨM
+           ============================================================= */
+        const b1Questions = [
+            { id: 0, part: 'a', expr: '8 + 6', ans: 14, hint: 'Tách 6 = 2 + 4 → 8 + 2 = 10 → 10 + 4 = 14', box: { x: 19.73, y: 25.87, w: 11.82, h: 12.50 } },
+            { id: 1, part: 'a', expr: '9 + 4', ans: 13, hint: 'Tách 4 = 1 + 3 → 9 + 1 = 10 → 10 + 3 = 13', box: { x: 52.93, y: 25.87, w: 11.62, h: 12.67 } },
+            { id: 2, part: 'a', expr: '7 + 8', ans: 15, hint: 'Tách 8 = 3 + 5 → 7 + 3 = 10 → 10 + 5 = 15', box: { x: 85.45, y: 25.69, w: 11.72, h: 12.85 } },
+            { id: 3, part: 'a', expr: '5 + 7', ans: 12, hint: 'Tách 7 = 5 + 2 → 5 + 5 = 10 → 10 + 2 = 12', box: { x: 19.73, y: 42.01, w: 11.82, h: 12.50 } },
+            { id: 4, part: 'a', expr: '4 + 8', ans: 12, hint: 'Tách 4 = 2 + 2 → 8 + 2 = 10 → 10 + 2 = 12', box: { x: 52.93, y: 41.84, w: 11.62, h: 12.85 } },
+            { id: 5, part: 'a', expr: '8 + 7', ans: 15, hint: 'Tách 7 = 2 + 5 → 8 + 2 = 10 → 10 + 5 = 15', box: { x: 85.55, y: 41.84, w: 11.62, h: 12.85 } },
+            { id: 6, part: 'b', expr: '11 − 8', ans: 3, hint: '11 − 1 = 10 → 10 − 7 = 3 (hoặc 8 + 3 = 11)', box: { x: 20.21, y: 66.32, w: 11.33, h: 12.50 } },
+            { id: 7, part: 'b', expr: '13 − 7', ans: 6, hint: '13 − 3 = 10 → 10 − 4 = 6 (hoặc 7 + 6 = 13)', box: { x: 53.22, y: 65.80, w: 11.23, h: 12.67 } },
+            { id: 8, part: 'b', expr: '17 − 9', ans: 8, hint: '17 − 7 = 10 → 10 − 2 = 8 (hoặc 9 + 8 = 17)', box: { x: 85.84, y: 66.32, w: 11.23, h: 12.50 } },
+            { id: 9, part: 'b', expr: '14 − 6', ans: 8, hint: '14 − 4 = 10 → 10 − 2 = 8 (hoặc 6 + 8 = 14)', box: { x: 20.21, y: 82.29, w: 11.33, h: 12.50 } },
+            { id: 10, part: 'b', expr: '12 − 5', ans: 7, hint: '12 − 2 = 10 → 10 − 3 = 7 (hoặc 5 + 7 = 12)', box: { x: 53.22, y: 82.47, w: 11.23, h: 12.50 } },
+            { id: 11, part: 'b', expr: '16 − 8', ans: 8, hint: '16 − 6 = 10 → 10 − 2 = 8 (hoặc 8 + 8 = 16)', box: { x: 85.84, y: 82.47, w: 11.23, h: 12.50 } }
+        ];
+        let b1ActiveId = 0;
+
+        function renderBai1() {
+            const layer = document.getElementById('bai1-inputs-layer');
+            layer.innerHTML = '';
+            b1Questions.forEach(q => {
+                const wrap = document.createElement('div');
+                wrap.id = `b1-card-${q.id}`;
+                wrap.style.left = `${q.box.x}%`;
+                wrap.style.top = `${q.box.y}%`;
+                wrap.style.width = `${q.box.w}%`;
+                wrap.style.height = `${q.box.h}%`;
+                wrap.onclick = () => b1FocusCard(q.id);
+                wrap.className = 'absolute flex items-center justify-between px-1 sm:px-2 rounded-lg transition-all cursor-pointer overflow-hidden';
+                wrap.innerHTML = `
+                    <input id="b1-input-${q.id}" type="text" inputmode="numeric" maxlength="2" placeholder="?"
+                           onfocus="b1SetActive(${q.id})" oninput="b1HandleInput(${q.id}, this)"
+                           class="w-full h-full bg-transparent text-center text-base sm:text-2xl md:text-[26px] font-black text-sky-700 placeholder-slate-300 border-b-2 border-transparent focus:border-sky-500 outline-none cursor-pointer" />
+                    <span id="b1-status-${q.id}" class="shrink-0 text-[11px] sm:text-sm font-black pointer-events-none"></span>
+                `;
+                layer.appendChild(wrap);
+            });
+        }
+
+        function b1SetActive(id) {
+            b1ActiveId = id;
+            const q = b1Questions[id];
+            document.getElementById('b1-active-label').innerHTML =
+                `🔢 Bàn phím nhanh — Đang chọn: <span class="bg-sky-600 text-white px-2.5 py-0.5 rounded-lg">${q.expr} = ?</span>`;
+            b1Questions.forEach(item => {
+                const c = document.getElementById(`b1-card-${item.id}`);
+                if (!c) return;
+                if (item.id === id) c.classList.add('bg-sky-100/60', 'ring-2', 'ring-sky-400');
+                else c.classList.remove('bg-sky-100/60', 'ring-2', 'ring-sky-400');
+            });
+        }
+
+        function b1FocusCard(id) {
+            b1SetActive(id);
+            const inp = document.getElementById(`b1-input-${id}`);
+            if (inp) {
+                inp.focus();
+                const len = inp.value.length;
+                inp.setSelectionRange(len, len);
+            }
+            playPop();
+        }
+        function b1FocusNext() { b1FocusCard((b1ActiveId + 1) % b1Questions.length); }
+        function b1HandleInput(id, el) {
+            el.value = el.value.replace(/[^0-9]/g, '').slice(0, 2);
+            b1ClearStatus(id);
+            playPop();
+        }
+        function b1PressDigit(d) {
+            const inp = document.getElementById(`b1-input-${b1ActiveId}`);
+            if (!inp) return;
+            inp.value = inp.value.length >= 2 ? d : (inp.value === '0' ? d : inp.value + d);
+            b1ClearStatus(b1ActiveId);
+            playPop();
+        }
+        function b1ClearCurrent() {
+            const inp = document.getElementById(`b1-input-${b1ActiveId}`);
+            if (!inp) return;
+            inp.value = '';
+            b1ClearStatus(b1ActiveId);
+            playPop();
+        }
+        function b1ClearStatus(id) {
+            const st = document.getElementById(`b1-status-${id}`);
+            const card = document.getElementById(`b1-card-${id}`);
+            const inp = document.getElementById(`b1-input-${id}`);
+            if (st) st.textContent = '';
+            if (card) card.classList.remove('bg-emerald-100/70', 'bg-rose-100/70');
+            if (inp) { inp.classList.remove('text-emerald-700', 'text-rose-600'); inp.classList.add('text-sky-700'); }
+        }
+        function showBai1Hint(id) {
+            const q = b1Questions[id];
+            playPop();
+            showToast(`Gợi ý ${q.expr}: ${q.hint}`, '💡', 'bg-sky-600');
+        }
+        function b1Evaluate(q) {
+            const inp = document.getElementById(`b1-input-${q.id}`);
+            const st = document.getElementById(`b1-status-${q.id}`);
+            const card = document.getElementById(`b1-card-${q.id}`);
+            if (parseInt(inp.value, 10) === q.ans) {
+                st.textContent = '✅';
+                card.classList.remove('bg-rose-100/70', 'bg-sky-100/60', 'ring-2', 'ring-sky-400');
+                card.classList.add('bg-emerald-100/70', 'animate-pop');
+                inp.classList.remove('text-rose-600', 'text-sky-700'); inp.classList.add('text-emerald-700');
+                return true;
+            } else {
+                st.textContent = '❌';
+                card.classList.remove('bg-emerald-100/70', 'animate-pop', 'bg-sky-100/60', 'ring-2', 'ring-sky-400');
+                card.classList.add('bg-rose-100/70');
+                inp.classList.remove('text-emerald-700', 'text-sky-700'); inp.classList.add('text-rose-600');
+                card.classList.remove('animate-shake'); void card.offsetWidth; card.classList.add('animate-shake');
+                return false;
+            }
+        }
+        function updateBai1Counter() {
+            let right = 0;
+            b1Questions.forEach(q => {
+                if (parseInt(document.getElementById(`b1-input-${q.id}`).value, 10) === q.ans) right++;
+            });
+            document.getElementById('b1-correct-count').textContent = right;
+            return right;
+        }
+        function checkBai1Part(part) {
+            const qs = b1Questions.filter(q => q.part === part);
+            let right = 0, firstWrong = null;
+            qs.forEach(q => { if (b1Evaluate(q)) right++; else if (!firstWrong) firstWrong = q; });
+            const totalRight = updateBai1Counter();
+            if (totalRight === b1Questions.length) {
+                showToast('Xuất sắc! Cả 12/12 phép tính Bài 1 đều chính xác!', '🎉', 'bg-emerald-500');
+                awardStar(1);
+            } else if (right === qs.length) {
+                playWinFanfare();
+                showToast(`Tuyệt vời! Bé đã làm đúng hết phần ${part}) rồi!`, '🌟', 'bg-emerald-500');
+            } else {
+                playBeepWrong();
+                showToast(`Phần ${part}) đúng ${right}/${qs.length} câu. Gợi ý: ${firstWrong.expr} → ${firstWrong.hint}`, '💡', 'bg-rose-500');
+            }
+        }
+        function checkBai1All() {
+            let right = 0;
+            b1Questions.forEach(q => { if (b1Evaluate(q)) right++; });
+            updateBai1Counter();
+            if (right === b1Questions.length) {
+                showToast('Xuất sắc! Cả 12/12 phép tính Bài 1 đều chính xác!', '🏆', 'bg-emerald-500');
+                awardStar(1);
+            } else {
+                playBeepWrong();
+                showToast(`Bé làm đúng ${right}/12 câu rồi! Hãy kiểm tra lại các ô màu đỏ nhé!`, '❌', 'bg-rose-500');
+            }
+        }
+        function resetBai1() {
+            b1Questions.forEach(q => {
+                const inp = document.getElementById(`b1-input-${q.id}`);
+                if (inp) inp.value = '';
+                b1ClearStatus(q.id);
+            });
+            document.getElementById('b1-correct-count').textContent = '0';
+            b1FocusCard(0);
+            showToast('Đã làm mới Bài 1!', '🔄', 'bg-slate-600');
+        }
+        function toggleScratchpad1() {
+            const d = document.getElementById('scratchpad-drawer-1');
+            d.classList.toggle('hidden');
+            playPop();
+            if (!d.classList.contains('hidden')) setTimeout(() => resizeScratchpadById('scratchpad-canvas-1'), 20);
+        }
+        function clearScratchpad1() {
+            const c = document.getElementById('scratchpad-canvas-1');
+            c.getContext('2d').clearRect(0, 0, c.width, c.height);
+            playPop();
+        }
+
+        /* =============================================================
+           3. BÀI 2: CỌ VẼ PAINT TỰ DO
+           ============================================================= */
+        const birdsMeta = [
+            { id: 0, expr: '8 + 5', ans: 13 }, { id: 1, expr: '6 + 9', ans: 15 },
+            { id: 2, expr: '17 − 8', ans: 9 }, { id: 3, expr: '7 + 8', ans: 15 },
+            { id: 4, expr: '14 − 5', ans: 9 }, { id: 5, expr: '6 + 7', ans: 13 }
+        ];
+        const housesMeta = [9, 13, 15];
+        const paintCanvas = document.getElementById('paint-canvas');
+        const paintCtx = paintCanvas.getContext('2d');
+        const paintArena = document.getElementById('paint-arena');
+
+        let brushColor = '#2563eb', brushSize = 6, isDrawing = false, currentStroke = null, userStrokes = [], showAnswerCurves = false;
+
+        function setBrushColor(color, btnEl) {
+            brushColor = color; playPop();
+            document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('ring-4', 'ring-slate-400', 'scale-110'));
+            btnEl.classList.add('ring-4', 'ring-slate-400', 'scale-110');
+        }
+        function setBrushSize(size, btnEl) {
+            brushSize = size; playPop();
+            document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('bg-sky-100', 'ring-2', 'ring-sky-400'));
+            btnEl.classList.add('bg-sky-100', 'ring-2', 'ring-sky-400');
+        }
+        function toggleSampleAnswers() {
+            showAnswerCurves = !showAnswerCurves;
+            document.getElementById('btn-sample-ans').textContent = showAnswerCurves ? '🙈 Ẩn đáp án mẫu' : '💡 Xem đáp án mẫu';
+            playPop(); renderPaintCanvas();
+        }
+        function resizePaintCanvas() {
+            if (!paintArena || !paintCanvas) return;
+            const rect = paintArena.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+                paintCanvas.width = rect.width; paintCanvas.height = rect.height;
+                renderPaintCanvas();
+            }
+        }
+        window.addEventListener('resize', resizePaintCanvas);
+
+        function getNormPos(cx, cy) {
+            const rect = paintCanvas.getBoundingClientRect();
+            const px = cx - rect.left, py = cy - rect.top;
+            return { px, py, nx: rect.width > 0 ? px / rect.width : 0, ny: rect.height > 0 ? py / rect.height : 0 };
+        }
+        function detectBirdAt(px, py) {
+            const ar = paintArena.getBoundingClientRect(), pad = 12;
+            for (const b of birdsMeta) {
+                const el = document.getElementById(`bird-box-${b.id}`);
+                if (!el) continue;
+                const r = el.getBoundingClientRect();
+                if (px >= r.left - ar.left - pad && px <= r.right - ar.left + pad && py >= r.top - ar.top - pad && py <= r.bottom - ar.top + pad) return b.id;
+            }
+            return null;
+        }
+        function detectHouseAt(px, py) {
+            const ar = paintArena.getBoundingClientRect(), pad = 14;
+            for (const h of housesMeta) {
+                const el = document.getElementById(`house-box-${h}`);
+                if (!el) continue;
+                const r = el.getBoundingClientRect();
+                if (px >= r.left - ar.left - pad && px <= r.right - ar.left + pad && py >= r.top - ar.top - pad && py <= r.bottom - ar.top + pad) return h;
+            }
+            return null;
+        }
+        function highlightHotspot(bId, hId) {
+            birdsMeta.forEach(b => { const el = document.getElementById(`bird-box-${b.id}`); if (el) el.classList.toggle('hotspot-pulse', b.id === bId); });
+            housesMeta.forEach(h => { const el = document.getElementById(`house-box-${h}`); if (el) el.classList.toggle('hotspot-pulse', h === hId); });
+        }
+        function startDraw(cx, cy) {
+            const pos = getNormPos(cx, cy);
+            isDrawing = true;
+            currentStroke = { points: [{ nx: pos.nx, ny: pos.ny }], color: brushColor, size: brushSize, status: 'pending' };
+            highlightHotspot(detectBirdAt(pos.px, pos.py), detectHouseAt(pos.px, pos.py));
+            renderPaintCanvas();
+        }
+        function moveDraw(cx, cy) {
+            if (!isDrawing || !currentStroke) return;
+            const pos = getNormPos(cx, cy);
+            currentStroke.points.push({ nx: pos.nx, ny: pos.ny });
+            highlightHotspot(detectBirdAt(pos.px, pos.py), detectHouseAt(pos.px, pos.py));
+            renderPaintCanvas();
+        }
+        function endDraw() {
+            if (!isDrawing || !currentStroke) return;
+            isDrawing = false; highlightHotspot(null, null);
+            const pts = currentStroke.points;
+            if (pts.length >= 2) {
+                const w = paintCanvas.width, h = paintCanvas.height;
+                const sPx = { x: pts[0].nx * w, y: pts[0].ny * h }, ePx = { x: pts[pts.length - 1].nx * w, y: pts[pts.length - 1].ny * h };
+                const bS = detectBirdAt(sPx.x, sPx.y), hE = detectHouseAt(ePx.x, ePx.y);
+                const hS = detectHouseAt(sPx.x, sPx.y), bE = detectBirdAt(ePx.x, ePx.y);
+                let mB = null, mH = null;
+                if (bS !== null && hE !== null) { mB = bS; mH = hE; }
+                else if (hS !== null && bE !== null) { mB = bE; mH = hS; }
+                if (mB !== null && mH !== null) {
+                    userStrokes = userStrokes.filter(s => s.birdId !== mB);
+                    currentStroke.birdId = mB; currentStroke.houseId = mH; currentStroke.status = 'pending';
+                    userStrokes.push(currentStroke);
+                    const badge = document.getElementById(`bird-badge-${mB}`);
+                    if (badge) badge.classList.add('hidden');
+                    playPop(); document.getElementById('connected-count').textContent = userStrokes.length;
+                } else {
+                    playBeepWrong();
+                    showToast('Bé hãy kéo nét vẽ chạm từ một chú chim vào một chuồng chim nhé!', '🖌️', 'bg-amber-500');
+                }
+            }
+            currentStroke = null; renderPaintCanvas();
+        }
+        paintCanvas.addEventListener('mousedown', e => { if (e.button === 0) startDraw(e.clientX, e.clientY); });
+        window.addEventListener('mousemove', e => moveDraw(e.clientX, e.clientY));
+        window.addEventListener('mouseup', () => endDraw());
+        paintCanvas.addEventListener('touchstart', e => { e.preventDefault(); startDraw(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
+        paintCanvas.addEventListener('touchmove', e => { e.preventDefault(); moveDraw(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
+        paintCanvas.addEventListener('touchend', e => { e.preventDefault(); endDraw(); }, { passive: false });
+
+        function drawSmoothPath(ctx, points, w, h, color, size, glowColor = null) {
+            if (points.length < 2) return;
+            ctx.save(); ctx.beginPath(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            ctx.lineWidth = size; ctx.strokeStyle = color;
+            if (glowColor) { ctx.shadowColor = glowColor; ctx.shadowBlur = 12; }
+            ctx.moveTo(points[0].nx * w, points[0].ny * h);
+            for (let i = 1; i < points.length - 1; i++) {
+                const xc = ((points[i].nx + points[i + 1].nx) / 2) * w, yc = ((points[i].ny + points[i + 1].ny) / 2) * h;
+                ctx.quadraticCurveTo(points[i].nx * w, points[i].ny * h, xc, yc);
+            }
+            const last = points[points.length - 1];
+            ctx.lineTo(last.nx * w, last.ny * h); ctx.stroke();
+            ctx.fillStyle = color; ctx.beginPath();
+            ctx.arc(points[0].nx * w, points[0].ny * h, size * 0.75, 0, Math.PI * 2);
+            ctx.arc(last.nx * w, last.ny * h, size * 0.75, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        }
+
+        function renderPaintCanvas() {
+            const w = paintCanvas.width, h = paintCanvas.height;
+            paintCtx.clearRect(0, 0, w, h);
+            if (showAnswerCurves) {
+                const ar = paintArena.getBoundingClientRect();
+                const houseColors = { 9: '#f43f5e', 13: '#2563eb', 15: '#16a34a' };
+                birdsMeta.forEach(b => {
+                    const bEl = document.getElementById(`bird-box-${b.id}`), hEl = document.getElementById(`house-box-${b.ans}`);
+                    if (!bEl || !hEl || ar.width === 0) return;
+                    const r1 = bEl.getBoundingClientRect(), r2 = hEl.getBoundingClientRect();
+                    const x1 = r1.left - ar.left + r1.width * 0.5, y1 = r1.top - ar.top + r1.height * 0.55;
+                    const x2 = r2.left - ar.left + r2.width * 0.5, y2 = r2.top - ar.top + r2.height * 0.5;
+                    paintCtx.save(); paintCtx.beginPath(); paintCtx.setLineDash([8, 6]);
+                    paintCtx.strokeStyle = houseColors[b.ans]; paintCtx.lineWidth = 4; paintCtx.lineCap = 'round';
+                    paintCtx.moveTo(x1, y1); paintCtx.quadraticCurveTo((x1 + x2) / 2, (y1 + y2) / 2 - 24, x2, y2);
+                    paintCtx.stroke(); paintCtx.restore();
+                });
+            }
+            userStrokes.forEach(st => {
+                let col = st.color, glow = null;
+                if (st.status === 'correct') { col = '#16a34a'; glow = 'rgba(34, 197, 94, 0.85)'; }
+                else if (st.status === 'wrong') { col = '#e11d48'; glow = 'rgba(225, 29, 72, 0.75)'; }
+                drawSmoothPath(paintCtx, st.points, w, h, col, st.size, glow);
+            });
+            if (currentStroke && currentStroke.points.length > 1) {
+                drawSmoothPath(paintCtx, currentStroke.points, w, h, currentStroke.color, currentStroke.size, null);
+            }
+        }
+        function undoStroke() {
+            if (userStrokes.length === 0) { showToast('Chưa có nét vẽ nào để xóa!', 'ℹ️', 'bg-slate-600'); return; }
+            const removed = userStrokes.pop();
+            const badge = document.getElementById(`bird-badge-${removed.birdId}`);
+            if (badge) badge.classList.add('hidden');
+            playPop(); document.getElementById('connected-count').textContent = userStrokes.length; renderPaintCanvas();
+        }
+        function clearAllStrokes() {
+            userStrokes = [];
+            birdsMeta.forEach(b => { const bg = document.getElementById(`bird-badge-${b.id}`); if (bg) bg.classList.add('hidden'); });
+            playPop(); document.getElementById('connected-count').textContent = 0; renderPaintCanvas();
+            showToast('Đã xóa sạch bảng vẽ!', '🧹', 'bg-slate-600');
+        }
+        function checkBai2() {
+            if (userStrokes.length === 0) {
+                playBeepWrong();
+                showToast('Bé chưa vẽ đường nối nào! Hãy kéo cọ vẽ từ chim tới chuồng nhé!', '🖌️', 'bg-amber-500');
+                return;
+            }
+            let correctCount = 0, wrongCount = 0;
+            birdsMeta.forEach(b => { const bg = document.getElementById(`bird-badge-${b.id}`); if (bg) bg.classList.add('hidden'); });
+            userStrokes.forEach(st => {
+                const bird = birdsMeta.find(b => b.id === st.birdId);
+                const badge = document.getElementById(`bird-badge-${st.birdId}`);
+                const box = document.getElementById(`bird-box-${st.birdId}`);
+                if (bird && bird.ans === st.houseId) {
+                    st.status = 'correct'; correctCount++;
+                    if (badge) { badge.textContent = `✅ Đúng (${bird.ans})`; badge.className = '-mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-black bg-emerald-500 text-white shadow'; }
+                } else {
+                    st.status = 'wrong'; wrongCount++;
+                    if (badge) { badge.textContent = '❌ Sai rồi'; badge.className = '-mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-black bg-rose-500 text-white shadow'; }
+                    if (box) { box.classList.remove('animate-shake'); void box.offsetWidth; box.classList.add('animate-shake'); }
+                }
+            });
+            renderPaintCanvas();
+            if (correctCount === 6 && wrongCount === 0) {
+                showToast('Xuất sắc! Cả 6 chú chim đều đã về đúng chuồng!', '🎉', 'bg-emerald-500');
+                awardStar(2);
+            } else if (wrongCount > 0) {
+                playBeepWrong();
+                showToast(`Có ${wrongCount} nét nối màu đỏ chưa đúng. Bé hãy vẽ lại cho chú chim đó nhé!`, '❌', 'bg-rose-500');
+            } else {
+                playPop();
+                showToast(`Tuyệt vời! Bé đã nối đúng ${correctCount}/6 chú chim. Hãy nối nốt nhé!`, '🕊️', 'bg-sky-600');
+            }
+        }
+
+        /* =============================================================
+           3B. BÀI 3: GIẢI TOÁN CÓ LỜI VĂN (SÁCH & VỞ TRÊN GIÁ)
+           ============================================================= */
+        let b3SelectedStmt = null;
+        let b3FullMode = 'guided'; // 'guided' | 'freewrite'
+        let b3StmtMode = 'choice'; // 'choice' | 'write'
+        let b3Op = '+';
+        let b3CountTimer = null;
+
+        function setB3FullMode(mode) {
+            b3FullMode = mode;
+            playPop();
+            const bg = document.getElementById('b3-fullmode-guided');
+            const bf = document.getElementById('b3-fullmode-free');
+            const pg = document.getElementById('b3-guided-panel');
+            const pf = document.getElementById('b3-freewrite-panel');
+            if (mode === 'guided') {
+                bg.className = 'px-2.5 py-1 rounded-lg bg-amber-500 text-white shadow cursor-pointer transition';
+                bf.className = 'px-2.5 py-1 rounded-lg text-amber-800 hover:bg-amber-50 cursor-pointer transition';
+                pg.classList.remove('hidden'); pf.classList.add('hidden');
+            } else {
+                bf.className = 'px-2.5 py-1 rounded-lg bg-amber-500 text-white shadow cursor-pointer transition';
+                bg.className = 'px-2.5 py-1 rounded-lg text-amber-800 hover:bg-amber-50 cursor-pointer transition';
+                pf.classList.remove('hidden'); pg.classList.add('hidden');
+                const inp = document.getElementById('b3-fw-stmt');
+                if (inp) inp.focus();
+            }
+        }
+
+        function setB3StmtMode(mode) {
+            b3StmtMode = mode;
+            playPop();
+            const bc = document.getElementById('b3-mode-choice');
+            const bw = document.getElementById('b3-mode-write');
+            const boxC = document.getElementById('b3-stmt-choice-box');
+            const boxW = document.getElementById('b3-stmt-write-box');
+            if (mode === 'choice') {
+                bc.className = 'px-2.5 py-1 rounded-lg bg-sky-500 text-white shadow cursor-pointer transition';
+                bw.className = 'px-2.5 py-1 rounded-lg text-slate-600 hover:bg-slate-200 cursor-pointer transition';
+                boxC.classList.remove('hidden'); boxW.classList.add('hidden');
+            } else {
+                bw.className = 'px-2.5 py-1 rounded-lg bg-sky-500 text-white shadow cursor-pointer transition';
+                bc.className = 'px-2.5 py-1 rounded-lg text-slate-600 hover:bg-slate-200 cursor-pointer transition';
+                boxW.classList.remove('hidden'); boxC.classList.add('hidden');
+                const inp = document.getElementById('b3-stmt-text');
+                if (inp) inp.focus();
+            }
+        }
+
+        function renderBai3Shelves() {
+            const booksShelf = document.getElementById('b3-books-shelf');
+            const notebooksShelf = document.getElementById('b3-notebooks-shelf');
+            if (!booksShelf || !notebooksShelf) return;
+
+            booksShelf.innerHTML = '';
+            notebooksShelf.innerHTML = '';
+
+            const bookColors = ['bg-sky-500', 'bg-rose-400', 'bg-amber-400', 'bg-indigo-500', 'bg-cyan-500', 'bg-orange-400', 'bg-pink-500', 'bg-blue-500', 'bg-teal-500'];
+            for (let i = 0; i < 9; i++) {
+                const item = document.createElement('div');
+                item.id = `b3-item-${i}`;
+                item.className = `w-8 h-10 rounded-lg ${bookColors[i]} text-white font-black text-xs flex flex-col items-center justify-center shadow-sm border-2 border-white transition-all duration-200`;
+                item.innerHTML = `<span class="text-[11px] leading-none">📘</span><span class="b3-num-lbl text-[10px] opacity-80">${i + 1}</span>`;
+                booksShelf.appendChild(item);
+            }
+
+            for (let i = 0; i < 8; i++) {
+                const item = document.createElement('div');
+                item.id = `b3-item-${9 + i}`;
+                item.className = 'w-8 h-10 rounded-lg bg-emerald-500 text-white font-black text-xs flex flex-col items-center justify-center shadow-sm border-2 border-white transition-all duration-200';
+                item.innerHTML = `<span class="text-[11px] leading-none">📓</span><span class="b3-num-lbl text-[10px] opacity-80">${i + 1}</span>`;
+                notebooksShelf.appendChild(item);
+            }
+        }
+
+        function animateCountBai3() {
+            clearInterval(b3CountTimer);
+            renderBai3Shelves();
+            let idx = 0;
+            const btn = document.getElementById('btn-count-b3');
+            if (btn) btn.textContent = '🤖 Đang đếm...';
+
+            b3CountTimer = setInterval(() => {
+                if (idx >= 17) {
+                    clearInterval(b3CountTimer);
+                    if (btn) btn.textContent = '✨ Đếm lại (1 → 17)';
+                    showToast('Robot đã đếm được tất cả 17 quyển sách và vở!', '🤖', 'bg-sky-600');
+                    return;
+                }
+                const el = document.getElementById(`b3-item-${idx}`);
+                if (el) {
+                    el.classList.add('scale-125', 'ring-4', 'ring-amber-300', '-translate-y-1');
+                    const lbl = el.querySelector('.b3-num-lbl');
+                    if (lbl) {
+                        lbl.textContent = idx + 1;
+                        lbl.className = 'b3-num-lbl text-xs font-black opacity-100';
+                    }
+                    setTimeout(() => el.classList.remove('scale-125', '-translate-y-1'), 220);
+                }
+                playTone(420 + idx * 28, 'triangle', 0.12);
+                idx++;
+            }, 240);
+        }
+
+        function selectB3Statement(idx) {
+            b3SelectedStmt = idx;
+            playPop();
+            [0, 1, 2].forEach(i => {
+                const btn = document.getElementById(`b3-stmt-${i}`);
+                if (!btn) return;
+                if (i === idx) {
+                    btn.className = 'b3-stmt-btn w-full text-left px-3.5 py-2.5 rounded-xl border-2 border-sky-500 bg-sky-100 font-black text-xs sm:text-sm text-sky-900 shadow-sm transition cursor-pointer';
+                } else {
+                    btn.className = 'b3-stmt-btn w-full text-left px-3.5 py-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 hover:bg-sky-50 font-bold text-xs sm:text-sm text-slate-700 transition cursor-pointer';
+                }
+            });
+        }
+
+        function setB3Op(op) {
+            b3Op = op;
+            playPop();
+            const plusBtn = document.getElementById('b3-op-plus');
+            const minusBtn = document.getElementById('b3-op-minus');
+            if (op === '+') {
+                plusBtn.className = 'w-10 h-10 rounded-lg font-black text-2xl bg-emerald-500 text-white shadow cursor-pointer transition';
+                minusBtn.className = 'w-10 h-10 rounded-lg font-black text-2xl bg-white text-slate-600 hover:bg-slate-200 cursor-pointer transition';
+            } else {
+                minusBtn.className = 'w-10 h-10 rounded-lg font-black text-2xl bg-rose-500 text-white shadow cursor-pointer transition';
+                plusBtn.className = 'w-10 h-10 rounded-lg font-black text-2xl bg-white text-slate-600 hover:bg-slate-200 cursor-pointer transition';
+            }
+        }
+
+        function cleanB3Num(el) {
+            el.value = el.value.replace(/[^0-9]/g, '').slice(0, 2);
+            playPop();
+        }
+
+        function isValidB3StatementText(raw) {
+            const txt = (raw || '').trim().toLowerCase();
+            const hasTopic = txt.includes('sách') || txt.includes('vở') || txt.includes('quyển');
+            const hasAll = txt.includes('tất cả') || txt.includes('tổng') || txt.includes('có số');
+            const notWrong = !txt.includes('còn lại') && !txt.includes('nhiều hơn') && !txt.includes('ít hơn');
+            return txt.length >= 10 && hasTopic && hasAll && notWrong;
+        }
+
+        function checkBai3() {
+            const markBox = (box, st, ok, baseMargin = 'mb-4') => {
+                if (ok) {
+                    st.textContent = '✅ Đúng rồi!';
+                    st.className = 'text-xs sm:text-sm font-black text-emerald-600';
+                    box.className = `${baseMargin} p-3.5 rounded-2xl bg-emerald-50/70 border-2 border-emerald-400 transition-all`;
+                } else {
+                    st.textContent = '❌ Kiểm tra lại';
+                    st.className = 'text-xs sm:text-sm font-black text-rose-600';
+                    box.className = `${baseMargin} p-3.5 rounded-2xl bg-rose-50/70 border-2 border-rose-400 transition-all animate-shake`;
+                    setTimeout(() => box.classList.remove('animate-shake'), 500);
+                }
+            };
+
+            let ok1 = false, ok2 = false, ok3 = false;
+
+            if (b3FullMode === 'freewrite') {
+                const stmtVal = document.getElementById('b3-fw-stmt').value;
+                const calcVal = (document.getElementById('b3-fw-calc').value || '').replace(/\s+/g, '');
+                const ansVal = (document.getElementById('b3-fw-ans').value || '').trim().toLowerCase();
+
+                ok1 = isValidB3StatementText(stmtVal);
+                ok2 = /(?:9\+8=17|8\+9=17)/.test(calcVal);
+                ok3 = /\b17\b/.test(ansVal);
+
+                markBox(document.getElementById('b3-fw-row-1'), document.getElementById('b3-fw-st-1'), ok1, '');
+                markBox(document.getElementById('b3-fw-row-2'), document.getElementById('b3-fw-st-2'), ok2, '');
+                markBox(document.getElementById('b3-fw-row-3'), document.getElementById('b3-fw-st-3'), ok3, '');
+            } else {
+                const n1 = parseInt(document.getElementById('b3-num1').value, 10);
+                const n2 = parseInt(document.getElementById('b3-num2').value, 10);
+                const res = parseInt(document.getElementById('b3-res').value, 10);
+                const ans = parseInt(document.getElementById('b3-ans').value, 10);
+                const unitTxt = (document.getElementById('b3-unit').value || '').trim().toLowerCase();
+
+                ok1 = b3StmtMode === 'choice'
+                    ? (b3SelectedStmt === 1)
+                    : isValidB3StatementText(document.getElementById('b3-stmt-text').value);
+                ok2 = b3Op === '+' && ((n1 === 9 && n2 === 8) || (n1 === 8 && n2 === 9)) && res === 17;
+                ok3 = ans === 17 && (unitTxt === '' || unitTxt.includes('quyển'));
+
+                markBox(document.getElementById('b3-step-1'), document.getElementById('b3-st-1'), ok1);
+                markBox(document.getElementById('b3-step-2'), document.getElementById('b3-st-2'), ok2);
+                markBox(document.getElementById('b3-step-3'), document.getElementById('b3-st-3'), ok3, '');
+            }
+
+            if (ok1 && ok2 && ok3) {
+                showToast('Xuất sắc! 9 + 8 = 17 quyển sách và vở! Bé giải toán rất giỏi!', '🎉', 'bg-emerald-500');
+                awardStar(3);
+            } else {
+                playBeepWrong();
+                if (!ok1) showToast('Robot gợi ý: Lời giải cần nêu tìm "tất cả số quyển sách và vở trên giá" nhé!', '🤖', 'bg-rose-500');
+                else if (!ok2) showToast('Robot gợi ý: Phép tính đúng là 9 + 8 = 17 (hoặc 8 + 9 = 17) nhé!', '🤖', 'bg-rose-500');
+                else showToast('Robot gợi ý: Đáp số phải là 17 quyển sách và vở nhé!', '🤖', 'bg-rose-500');
+            }
+        }
+
+        function resetBai3() {
+            clearInterval(b3CountTimer);
+            const btn = document.getElementById('btn-count-b3');
+            if (btn) btn.textContent = '✨ Bắt đầu đếm (1 → 17)';
+            renderBai3Shelves();
+            b3SelectedStmt = null;
+            [0, 1, 2].forEach(i => {
+                const b = document.getElementById(`b3-stmt-${i}`);
+                if (b) b.className = 'b3-stmt-btn w-full text-left px-3.5 py-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 hover:bg-sky-50 font-bold text-xs sm:text-sm text-slate-700 transition cursor-pointer';
+            });
+            setB3Op('+');
+            ['b3-num1', 'b3-num2', 'b3-res', 'b3-ans', 'b3-stmt-text', 'b3-fw-stmt', 'b3-fw-calc', 'b3-fw-ans'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            const unitEl = document.getElementById('b3-unit');
+            if (unitEl) unitEl.value = 'quyển sách và vở';
+            ['b3-st-1', 'b3-st-2', 'b3-st-3', 'b3-fw-st-1', 'b3-fw-st-2', 'b3-fw-st-3'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = '';
+            });
+            document.getElementById('b3-step-1').className = 'mb-4 p-3.5 rounded-2xl bg-white border-2 border-slate-200 transition-all';
+            document.getElementById('b3-step-2').className = 'mb-4 p-3.5 rounded-2xl bg-white border-2 border-slate-200 transition-all';
+            document.getElementById('b3-step-3').className = 'p-3.5 rounded-2xl bg-white border-2 border-slate-200 transition-all';
+            ['b3-fw-row-1', 'b3-fw-row-2', 'b3-fw-row-3'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.className = 'p-2.5 rounded-xl border border-slate-200 bg-slate-50/60 transition-all';
+            });
+            showToast('Đã làm mới Bài 3!', '🔄', 'bg-slate-600');
+        }
+
+        /* =============================================================
+           4. BÀI 4: SỐ ? (SƠ ĐỒ MŨI TÊN)
+           ============================================================= */
+        let activeShapeIdx = 1, bai4InputMode = 'type';
+        const shapeValues = { 1: '', 2: '', 3: '' }, shapeDrawImages = { 1: '', 2: '', 3: '' }, shapeAnswers = { 1: 16, 2: 8, 3: 13 };
+        const shapeNames = {
+            1: { label: 'Hình thoi xanh dương', cls: 'bg-sky-600 text-white', bg: '#0079c0' },
+            2: { label: 'Hình tam giác hồng', cls: 'bg-pink-500 text-white', bg: '#ef69a6' },
+            3: { label: 'Hình ngôi sao xanh lá', cls: 'bg-lime-600 text-white', bg: '#8cc23d' }
+        };
+        const shapeDrawCanvas = document.getElementById('shape-draw-canvas');
+        const shapeDrawCtx = shapeDrawCanvas.getContext('2d');
+        let isDrawingShapeNum = false;
+
+        function setBai4InputMode(mode) {
+            bai4InputMode = mode; playPop();
+            const bt = document.getElementById('mode-btn-type'), bd = document.getElementById('mode-btn-draw');
+            const pt = document.getElementById('bai4-type-panel'), pd = document.getElementById('bai4-draw-panel');
+            if (mode === 'type') {
+                bt.className = 'py-1.5 px-3 rounded-xl font-black text-xs sm:text-sm bg-purple-600 text-white shadow cursor-pointer transition';
+                bd.className = 'py-1.5 px-3 rounded-xl font-black text-xs sm:text-sm text-purple-700 hover:bg-purple-100 cursor-pointer transition';
+                pt.classList.remove('hidden'); pd.classList.add('hidden');
+            } else {
+                bd.className = 'py-1.5 px-3 rounded-xl font-black text-xs sm:text-sm bg-purple-600 text-white shadow cursor-pointer transition';
+                bt.className = 'py-1.5 px-3 rounded-xl font-black text-xs sm:text-sm text-purple-700 hover:bg-purple-100 cursor-pointer transition';
+                pd.classList.remove('hidden'); pt.classList.add('hidden');
+                setTimeout(resizeShapeDrawCanvas, 20);
+            }
+        }
+        function resizeShapeDrawCanvas() {
+            if (!shapeDrawCanvas || !shapeDrawCanvas.parentElement) return;
+            const rect = shapeDrawCanvas.parentElement.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+                shapeDrawCanvas.width = rect.width; shapeDrawCanvas.height = rect.height;
+                shapeDrawCtx.lineCap = 'round'; shapeDrawCtx.lineJoin = 'round'; shapeDrawCtx.lineWidth = 8; shapeDrawCtx.strokeStyle = '#ffffff';
+                loadShapeDrawingToCanvas(activeShapeIdx);
+            }
+        }
+        function loadShapeDrawingToCanvas(idx) {
+            shapeDrawCtx.clearRect(0, 0, shapeDrawCanvas.width, shapeDrawCanvas.height);
+            if (!shapeDrawImages[idx]) return;
+            const img = new Image();
+            img.onload = () => shapeDrawCtx.drawImage(img, 0, 0, shapeDrawCanvas.width, shapeDrawCanvas.height);
+            img.src = shapeDrawImages[idx];
+        }
+        function syncShapeDrawToDiagram(idx) {
+            shapeDrawImages[idx] = shapeDrawCanvas.toDataURL('image/png');
+            shapeValues[idx] = ''; updateShapeDisplay(idx);
+        }
+        function getShapeDrawPos(cx, cy) {
+            const r = shapeDrawCanvas.getBoundingClientRect();
+            return { x: cx - r.left, y: cy - r.top };
+        }
+        shapeDrawCanvas.addEventListener('mousedown', e => { isDrawingShapeNum = true; const p = getShapeDrawPos(e.clientX, e.clientY); shapeDrawCtx.beginPath(); shapeDrawCtx.moveTo(p.x, p.y); });
+        shapeDrawCanvas.addEventListener('mousemove', e => { if (!isDrawingShapeNum) return; const p = getShapeDrawPos(e.clientX, e.clientY); shapeDrawCtx.lineTo(p.x, p.y); shapeDrawCtx.stroke(); });
+        window.addEventListener('mouseup', () => { if (!isDrawingShapeNum) return; isDrawingShapeNum = false; syncShapeDrawToDiagram(activeShapeIdx); });
+        shapeDrawCanvas.addEventListener('touchstart', e => { e.preventDefault(); isDrawingShapeNum = true; const p = getShapeDrawPos(e.touches[0].clientX, e.touches[0].clientY); shapeDrawCtx.beginPath(); shapeDrawCtx.moveTo(p.x, p.y); }, { passive: false });
+        shapeDrawCanvas.addEventListener('touchmove', e => { e.preventDefault(); if (!isDrawingShapeNum) return; const p = getShapeDrawPos(e.touches[0].clientX, e.touches[0].clientY); shapeDrawCtx.lineTo(p.x, p.y); shapeDrawCtx.stroke(); }, { passive: false });
+        shapeDrawCanvas.addEventListener('touchend', e => { e.preventDefault(); if (!isDrawingShapeNum) return; isDrawingShapeNum = false; syncShapeDrawToDiagram(activeShapeIdx); }, { passive: false });
+
+        function focusShapeInput(idx) {
+            openNumpad(idx);
+            if (bai4InputMode === 'type') {
+                const inp = document.getElementById(`shape-input-${idx}`);
+                if (inp && document.activeElement !== inp) { inp.focus(); const len = inp.value.length; inp.setSelectionRange(len, len); }
+            }
+        }
+        function handleDirectInput(idx, el) {
+            el.value = el.value.replace(/[^0-9]/g, '').slice(0, 2);
+            shapeValues[idx] = el.value; shapeDrawImages[idx] = '';
+            const imgEl = document.getElementById(`shape-draw-preview-${idx}`);
+            if (imgEl) imgEl.classList.add('hidden');
+            el.classList.remove('hidden'); playPop();
+        }
+        function openNumpad(idx, fromFocus = false) {
+            activeShapeIdx = idx; if (!fromFocus) playPop();
+            const info = shapeNames[idx];
+            document.getElementById('numpad-title').innerHTML = `🔢 Đang chọn: <span class="${info.cls} px-2.5 py-0.5 rounded-lg">${info.label}</span>`;
+            const drawBox = document.getElementById('shape-draw-box');
+            if (drawBox) drawBox.style.backgroundColor = info.bg;
+            if (bai4InputMode === 'draw') loadShapeDrawingToCanvas(idx);
+            [1, 2, 3].forEach(i => {
+                const pill = document.getElementById(`sel-pill-${i}`);
+                pill.className = i === idx ? `px-2.5 py-1 rounded-lg text-xs font-black ${shapeNames[i].cls} shadow cursor-pointer` : 'px-2.5 py-1 rounded-lg text-xs font-black bg-white text-slate-600 border border-slate-300 cursor-pointer';
+                const wrap = document.getElementById(`shape-wrap-${i}`);
+                if (i === idx) wrap.classList.add('scale-110'); else wrap.classList.remove('scale-110');
+            });
+        }
+        function pressDigit(digit) {
+            let cur = shapeValues[activeShapeIdx];
+            cur = cur.length >= 2 ? digit : (cur === '0' ? digit : cur + digit);
+            shapeValues[activeShapeIdx] = cur; shapeDrawImages[activeShapeIdx] = '';
+            updateShapeDisplay(activeShapeIdx); playPop();
+        }
+        function clearCurrentShape() {
+            shapeValues[activeShapeIdx] = ''; shapeDrawImages[activeShapeIdx] = '';
+            if (bai4InputMode === 'draw') shapeDrawCtx.clearRect(0, 0, shapeDrawCanvas.width, shapeDrawCanvas.height);
+            updateShapeDisplay(activeShapeIdx);
+            document.getElementById(`shape-badge-${activeShapeIdx}`).classList.add('hidden');
+            playPop();
+        }
+        function nextShape() { focusShapeInput(activeShapeIdx < 3 ? activeShapeIdx + 1 : 1); }
+        function updateShapeDisplay(idx) {
+            const inp = document.getElementById(`shape-input-${idx}`), img = document.getElementById(`shape-draw-preview-${idx}`);
+            if (shapeDrawImages[idx]) { inp.classList.add('hidden'); img.src = shapeDrawImages[idx]; img.classList.remove('hidden'); }
+            else { img.classList.add('hidden'); inp.classList.remove('hidden'); inp.value = shapeValues[idx]; }
+        }
+        function checkBai4() {
+            const hints = { 1: 'Thử tính lại: 7 + 9 bằng mấy nhỉ?', 2: 'Thử tính lại: 16 − 8 bằng mấy nhỉ?', 3: 'Thử tính lại: 8 + 5 bằng mấy nhỉ?' };
+            if ([1, 2, 3].some(i => shapeDrawImages[i] && shapeValues[i] === '')) {
+                playPop(); showToast('Để máy chấm tự động, bé hãy chuyển sang tab "🔢 Nhập số" để gõ kết quả vừa vẽ nhé!', '💡', 'bg-sky-600'); return;
+            }
+            let allCorrect = true, firstHint = '';
+            [1, 2, 3].forEach(idx => {
+                const badge = document.getElementById(`shape-badge-${idx}`), wrap = document.getElementById(`shape-wrap-${idx}`);
+                badge.classList.remove('hidden');
+                if (parseInt(shapeValues[idx], 10) === shapeAnswers[idx]) {
+                    badge.textContent = '✅ Đúng rồi!';
+                    badge.className = `absolute ${idx === 2 ? '-bottom-7' : '-top-7'} whitespace-nowrap text-[11px] sm:text-xs font-black px-2.5 py-0.5 rounded-full bg-emerald-500 text-white shadow`;
+                } else {
+                    allCorrect = false;
+                    badge.textContent = '❌ Tính lại nhé';
+                    badge.className = `absolute ${idx === 2 ? '-bottom-7' : '-top-7'} whitespace-nowrap text-[11px] sm:text-xs font-black px-2.5 py-0.5 rounded-full bg-rose-500 text-white shadow`;
+                    wrap.classList.remove('animate-shake'); void wrap.offsetWidth; wrap.classList.add('animate-shake');
+                    if (!firstHint) firstHint = hints[idx];
+                }
+            });
+            if (allCorrect) {
+                showToast('Tuyệt vời! Chuỗi phép tính 7 ➔ 16 ➔ 8 ➔ 13 hoàn toàn chính xác!', '🎉', 'bg-purple-600');
+                awardStar(4);
+            } else { playBeepWrong(); showToast(firstHint, '💡', 'bg-rose-500'); }
+        }
+        function resetBai4() {
+            [1, 2, 3].forEach(idx => {
+                shapeValues[idx] = ''; shapeDrawImages[idx] = ''; updateShapeDisplay(idx);
+                document.getElementById(`shape-badge-${idx}`).classList.add('hidden');
+            });
+            if (bai4InputMode === 'draw') shapeDrawCtx.clearRect(0, 0, shapeDrawCanvas.width, shapeDrawCanvas.height);
+            openNumpad(1); showToast('Đã làm mới Bài 4!', '🔄', 'bg-slate-600');
+        }
+        function clearScratchpad4() {
+            const c = document.getElementById('scratchpad-canvas-4');
+            c.getContext('2d').clearRect(0, 0, c.width, c.height); playPop();
+        }
+
+        /* =============================================================
+           5. BẢNG NHÁP CHUNG & PHÍM TẮT TOÀN CỤC
+           ============================================================= */
+        function resizeScratchpadById(canvasId) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas || !canvas.parentElement) return;
+            const ctx = canvas.getContext('2d'), rect = canvas.parentElement.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+                let saved = null;
+                if (canvas.width > 0 && canvas.height > 0) saved = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                canvas.width = rect.width; canvas.height = rect.height;
+                if (saved) ctx.putImageData(saved, 0, 0);
+                ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = 3.5; ctx.strokeStyle = '#b45309';
+            }
+        }
+        function bindScratchpad(canvasId) {
+            const canvas = document.getElementById(canvasId), ctx = canvas.getContext('2d');
+            let drawing = false;
+            const pos = (cx, cy) => { const r = canvas.getBoundingClientRect(); return { x: cx - r.left, y: cy - r.top }; };
+            canvas.addEventListener('mousedown', e => { drawing = true; const p = pos(e.clientX, e.clientY); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+            canvas.addEventListener('mousemove', e => { if (!drawing) return; const p = pos(e.clientX, e.clientY); ctx.lineTo(p.x, p.y); ctx.stroke(); });
+            window.addEventListener('mouseup', () => { drawing = false; });
+            canvas.addEventListener('touchstart', e => { e.preventDefault(); drawing = true; const p = pos(e.touches[0].clientX, e.touches[0].clientY); ctx.beginPath(); ctx.moveTo(p.x, p.y); }, { passive: false });
+            canvas.addEventListener('touchmove', e => { e.preventDefault(); if (!drawing) return; const p = pos(e.touches[0].clientX, e.touches[0].clientY); ctx.lineTo(p.x, p.y); ctx.stroke(); }, { passive: false });
+            canvas.addEventListener('touchend', () => { drawing = false; });
+        }
+        bindScratchpad('scratchpad-canvas-1');
+        bindScratchpad('scratchpad-canvas-4');
+
+        window.addEventListener('keydown', e => {
+            if (currentTab === 1) {
+                if (e.key === 'Enter') { e.preventDefault(); b1FocusNext(); }
+            } else if (currentTab === 4) {
+                const act = document.activeElement;
+                if (act && act.id && act.id.startsWith('shape-input-')) {
+                    if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); nextShape(); }
+                    return;
+                }
+                if (e.key >= '0' && e.key <= '9') { if (bai4InputMode !== 'type') setBai4InputMode('type'); pressDigit(e.key); }
+                else if (e.key === 'Backspace' || e.key === 'Delete') clearCurrentShape();
+                else if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); nextShape(); }
+            }
+        });
+
+        window.onload = function () {
+            renderBai1();
+            b1SetActive(0);
+            renderBai3Shelves();
+            openNumpad(1, true);
+        };
+    </script>
+</body>
+</html>
